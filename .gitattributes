@@ -1,1 +1,7 @@
 * -text
+# Built output; edit src/ instead
+rehab-soap.html linguist-generated
+# Hand-written, but long lines make GitHub treat them as minified
+src/*.js linguist-generated=false
+test/*.js linguist-generated=false
+build.js linguist-generated=false
