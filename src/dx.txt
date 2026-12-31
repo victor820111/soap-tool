@@ -1,0 +1,232 @@
+# zh | short English (goes into the note) | search aliases | code, or R,L[,Bilateral]
+@neck
+頸痛|Cervicalgia|neck pain|M54.2
+頸椎退化（無神經症狀）|Cervical spondylosis|頸椎病 骨刺 OA spondylosis|M47.812
+頸椎退化併神經根病變|Cervical spondylosis with radiculopathy|骨刺 壓迫神經|M47.22
+頸椎退化併脊髓病變|Cervical spondylosis with myelopathy|CSM myelopathy|M47.12
+頸神經根病變|Cervical radiculopathy|radiculopathy 手麻|M54.12
+頸椎椎間盤突出（未明示節段）|Cervical HIVD|HIVD HNP 椎間盤移位|M50.20
+頸椎椎間盤突出 C4-5|Cervical HIVD, C4-5|HIVD HNP|M50.221
+頸椎椎間盤突出 C5-6|Cervical HIVD, C5-6|HIVD HNP|M50.222
+頸椎椎間盤突出 C6-7|Cervical HIVD, C6-7|HIVD HNP|M50.223
+頸椎椎間盤病變併神經根病變 C4-5|Cervical disc disorder with radiculopathy, C4-5|HIVD|M50.121
+頸椎椎間盤病變併神經根病變 C5-6|Cervical disc disorder with radiculopathy, C5-6|HIVD|M50.122
+頸椎椎間盤病變併神經根病變 C6-7|Cervical disc disorder with radiculopathy, C6-7|HIVD|M50.123
+頸椎椎間盤退化|Cervical disc degeneration|DDD|M50.30
+頸椎狹窄|Cervical spinal stenosis|stenosis|M48.02
+頸部拉傷|Neck strain|whiplash 落枕 肌肉拉傷|S16.1XXA
+頸椎扭傷|Cervical spine sprain|whiplash 揮鞭|S13.4XXA
+斜頸|Torticollis|落枕|M43.6
+胸廓出口症候群／臂神經叢病變|Thoracic outlet syndrome|TOS brachial plexus|G54.0
+頸因性頭痛|Cervicogenic headache|頭痛|G44.86
+緊縮型頭痛|Tension-type headache|頭痛 tension|G44.209
+肌筋膜疼痛|Myofascial pain syndrome|MPS trigger point 激痛點|M79.18
+@shoulder
+沾黏性關節囊炎（五十肩）|Adhesive capsulitis|frozen shoulder 冰凍肩 五十肩|M75.01,M75.02
+肩夾擠症候群|Shoulder impingement syndrome|SIS 夾擠|M75.41,M75.42
+旋轉肌部分撕裂（非外傷）|Rotator cuff tear, partial|RC partial tear 旋轉肌袖|M75.111,M75.112
+旋轉肌完全撕裂（非外傷）|Rotator cuff tear, complete|RC full-thickness 旋轉肌袖|M75.121,M75.122
+旋轉肌撕裂（未明示程度）|Rotator cuff tear|RC tear 旋轉肌袖|M75.101,M75.102
+旋轉肌外傷性拉傷|Traumatic rotator cuff strain|RC strain|S46.011A,S46.012A
+鈣化性肌腱炎|Calcific tendinitis of shoulder|calcific tendinopathy 鈣化|M75.31,M75.32
+二頭肌腱炎|Bicipital tendinitis|biceps LHBT|M75.21,M75.22
+肩部滑囊炎|Shoulder bursitis|SASD bursitis subacromial|M75.51,M75.52
+肩痛|Shoulder pain|pain|M25.511,M25.512
+肩關節僵硬|Shoulder stiffness|stiffness|M25.611,M25.612
+肩關節退化|Shoulder osteoarthritis|OA AC joint ACJ|M19.011,M19.012
+肩關節不穩定|Shoulder instability|instability|M25.311,M25.312
+肩關節前脫位|Anterior shoulder dislocation|dislocation|S43.014A,S43.015A
+上盂唇損傷 SLAP|SLAP lesion|labrum labral tear|S43.431A,S43.432A
+肩鎖關節扭傷|AC joint sprain|ACJ|S43.51XA,S43.52XA
+近端肱骨骨折（後續照護）|Proximal humerus fracture, subsequent care|fracture|S42.201D,S42.202D
+@elbow
+外上髁炎（網球肘）|Lateral epicondylitis|tennis elbow 網球肘|M77.11,M77.12
+內上髁炎（高爾夫球肘）|Medial epicondylitis|golfer elbow 高爾夫|M77.01,M77.02
+尺神經病變（肘隧道）|Ulnar neuropathy / cubital tunnel syndrome|CuTS cubital|G56.21,G56.22
+橈神經病變|Radial neuropathy|PIN radial tunnel|G56.31,G56.32
+鷹嘴滑囊炎|Olecranon bursitis|bursitis|M70.21,M70.22
+肘痛|Elbow pain|pain|M25.521,M25.522
+肘關節僵硬|Elbow stiffness|stiffness contracture|M25.621,M25.622
+肘關節退化|Elbow osteoarthritis|OA|M19.021,M19.022
+肘尺側副韌帶扭傷|UCL sprain of elbow|MCL UCL|S53.441A,S53.442A
+@wrist
+腕隧道症候群|Carpal tunnel syndrome|CTS median nerve 正中神經|G56.01,G56.02,G56.03
+橈骨莖突狹窄性腱鞘炎（媽媽手）|De Quervain tenosynovitis|媽媽手 dequervain|M65.4
+板機指－拇指|Trigger thumb|trigger finger 扳機指|M65.311,M65.312
+板機指－食指|Trigger finger, index|扳機指|M65.321,M65.322
+板機指－中指|Trigger finger, middle|扳機指|M65.331,M65.332
+板機指－無名指|Trigger finger, ring|扳機指|M65.341,M65.342
+板機指－小指|Trigger finger, little|扳機指|M65.351,M65.352
+三角纖維軟骨損傷（其他特定腕扭傷）|TFCC injury|TFCC 三角軟骨|S63.591A,S63.592A
+腕扭傷|Wrist sprain|sprain|S63.501A,S63.502A
+腕部腱鞘囊腫|Ganglion cyst of wrist|ganglion|M67.431,M67.432
+拇指腕掌關節退化|Thumb CMC osteoarthritis|CMC OA basal joint|M18.11,M18.12,M18.0
+手部關節退化|Hand osteoarthritis|OA|M19.041,M19.042
+腕痛|Wrist pain|pain|M25.531,M25.532
+手痛|Hand pain|pain|M79.641,M79.642
+手指痛|Finger pain|pain|M79.644,M79.645
+腕關節僵硬|Wrist stiffness|stiffness|M25.631,M25.632
+手關節僵硬|Hand stiffness|stiffness|M25.641,M25.642
+遠端橈骨骨折（後續照護）|Distal radius fracture, subsequent care|Colles fracture|S52.501D,S52.502D
+上肢複雜性局部疼痛症候群 I 型|CRPS type I, upper limb|CRPS RSD|G90.511,G90.512,G90.513
+@back
+下背痛|Low back pain|LBP 腰痛|M54.50
+腰椎神經根病變|Lumbar radiculopathy|radiculopathy 坐骨神經|M54.16
+腰薦椎神經根病變|Lumbosacral radiculopathy|radiculopathy L5 S1|M54.17
+坐骨神經痛|Sciatica|sciatica|M54.31,M54.32
+下背痛併坐骨神經痛|Low back pain with sciatica|lumbago LBP|M54.41,M54.42
+腰椎椎間盤突出|Lumbar HIVD|HIVD HNP 椎間盤移位|M51.26
+腰薦椎椎間盤突出|Lumbosacral HIVD|HIVD HNP L5-S1|M51.27
+腰椎椎間盤病變併神經根病變|Lumbar disc disorder with radiculopathy|HIVD HNP|M51.16
+腰薦椎椎間盤病變併神經根病變|Lumbosacral disc disorder with radiculopathy|HIVD HNP L5-S1|M51.17
+腰椎椎間盤退化|Lumbar disc degeneration|DDD|M51.36
+腰薦椎椎間盤退化|Lumbosacral disc degeneration|DDD|M51.37
+腰椎退化（無神經症狀）|Lumbar spondylosis|骨刺 facet OA 小面關節|M47.816
+腰椎退化併神經根病變|Lumbar spondylosis with radiculopathy|骨刺|M47.26
+腰椎狹窄（無神經性跛行）|Lumbar spinal stenosis without neurogenic claudication|stenosis LSS|M48.061
+腰椎狹窄併神經性跛行|Lumbar spinal stenosis with neurogenic claudication|stenosis LSS|M48.062
+腰椎滑脫|Lumbar spondylolisthesis|滑脫|M43.16
+腰薦椎滑脫|Lumbosacral spondylolisthesis|滑脫|M43.17
+腰椎解離|Lumbar spondylolysis|pars|M43.06
+下背拉傷|Low back strain|閃到腰 strain|S39.012A
+腰椎扭傷|Lumbar sprain|閃到腰 sprain|S33.5XXA
+薦髂關節扭傷|Sacroiliac joint sprain|SIJ|S33.6XXA
+薦髂關節炎|Sacroiliitis|SIJ|M46.1
+薦尾椎疾患（含尾骨痛）|Sacrococcygeal disorder / coccydynia|coccyx 尾骨 SIJ|M53.3
+背部肌肉痙攣|Muscle spasm of back|spasm|M62.830
+胸椎痛（上背痛）|Thoracic spine pain|upper back pain 上背|M54.6
+骨鬆性脊椎壓迫性骨折（初期照護）|Osteoporotic vertebral compression fracture|VCF compression fracture|M80.08XA
+脊椎側彎|Scoliosis|側彎|M41.9
+椎板切除術後症候群|Postlaminectomy syndrome|FBSS failed back|M96.1
+僵直性脊椎炎|Ankylosing spondylitis|AS|M45.9
+@hip
+髖關節退化|Hip osteoarthritis|OA|M16.11,M16.12,M16.0
+髖痛|Hip pain|pain|M25.551,M25.552
+大轉子滑囊炎|Trochanteric bursitis|GTPS|M70.61,M70.62
+髖部其他滑囊炎（含坐骨滑囊炎）|Hip bursitis (ischial / iliopsoas)|ischial bursitis 坐骨|M70.71,M70.72
+臀肌腱炎|Gluteal tendinitis|gluteus medius GTPS|M76.01,M76.02
+髂腰肌腱炎|Iliopsoas tendinitis|psoas snapping|M76.11,M76.12
+髂脛束症候群|Iliotibial band syndrome|ITB ITBS|M76.31,M76.32
+梨狀肌症候群（坐骨神經病變）|Piriformis syndrome / sciatic nerve lesion|piriformis|G57.01,G57.02
+感覺異常性股痛|Meralgia paresthetica|LFCN 大腿外側麻|G57.11,G57.12
+股骨頭缺血性壞死（特發性）|Avascular necrosis of femoral head|AVN ONFH|M87.051,M87.052
+髖臼股骨夾擠（其他特定髖關節疾患）|Femoroacetabular impingement|FAI|M25.851,M25.852
+髖盂唇損傷（其他髖扭傷）|Hip labral tear|labrum|S73.191A,S73.192A
+大腿後肌拉傷|Hamstring strain|hamstring 膕旁肌|S76.311A,S76.312A
+股骨頸骨折（後續照護）|Femoral neck fracture, subsequent care|hip fracture|S72.001D,S72.002D
+股骨粗隆間骨折（後續照護）|Intertrochanteric fracture, subsequent care|hip fracture ITF|S72.141D,S72.142D
+人工髖關節置換術後|S/P total hip arthroplasty|THA THR 人工關節|Z96.641,Z96.642,Z96.643
+@knee
+膝關節退化|Knee osteoarthritis|OA 退化性關節炎|M17.11,M17.12,M17.0
+膝痛|Knee pain|pain|M25.561,M25.562
+髕股疼痛|Patellofemoral pain syndrome|PFPS PFJ|M22.2X1,M22.2X2
+髕骨軟化症|Chondromalacia patellae|chondromalacia|M22.41,M22.42
+髕腱炎（跳躍膝）|Patellar tendinitis|jumper knee|M76.51,M76.52
+鵝足滑囊炎（膝部其他滑囊炎）|Pes anserine bursitis|pes anserinus|M70.51,M70.52
+髕前滑囊炎|Prepatellar bursitis|bursitis|M70.41,M70.42
+膕窩囊腫|Baker cyst|popliteal cyst 貝克氏|M71.21,M71.22
+膝關節積液|Knee effusion|effusion 積水|M25.461,M25.462
+內側半月板撕裂（急性）|Medial meniscus tear|MMT meniscus|S83.241A,S83.242A
+外側半月板撕裂（急性）|Lateral meniscus tear|LMT meniscus|S83.281A,S83.282A
+前十字韌帶損傷|ACL injury|ACL|S83.511A,S83.512A
+後十字韌帶損傷|PCL injury|PCL|S83.521A,S83.522A
+內側副韌帶損傷|MCL sprain of knee|MCL|S83.411A,S83.412A
+外側副韌帶損傷|LCL sprain of knee|LCL|S83.421A,S83.422A
+滑膜皺襞症候群|Plica syndrome of knee|plica|M67.51,M67.52
+膝關節僵硬|Knee stiffness|stiffness|M25.661,M25.662
+膝痛風|Gout of knee|gout|M10.061,M10.062
+人工膝關節置換術後|S/P total knee arthroplasty|TKA TKR 人工關節|Z96.651,Z96.652,Z96.653
+@ankle
+踝扭傷|Ankle sprain|sprain ATFL|S93.401A,S93.402A
+踝扭傷（其他韌帶，含 ATFL）|Ankle sprain, ATFL|ATFL 前距腓|S93.491A,S93.492A
+下脛腓韌帶扭傷|High ankle sprain (syndesmosis)|syndesmosis|S93.431A,S93.432A
+踝關節不穩定|Ankle instability|CAI|M25.371,M25.372
+足底筋膜炎|Plantar fasciitis|足底筋膜|M72.2
+跟骨骨刺|Calcaneal spur|heel spur|M77.31,M77.32
+阿基里斯腱炎|Achilles tendinitis|achilles|M76.61,M76.62
+阿基里斯腱拉傷／斷裂|Achilles tendon strain / rupture|achilles rupture|S86.011A,S86.012A
+脛後肌腱炎|Posterior tibial tendinitis|PTTD PTT|M76.821,M76.822
+腓骨肌腱炎|Peroneal tendinitis|peroneal|M76.71,M76.72
+踝痛|Ankle pain|pain|M25.571,M25.572
+足痛|Foot pain|pain|M79.671,M79.672
+踝足關節退化|Ankle / foot osteoarthritis|OA|M19.071,M19.072
+踝足痛風|Gout of ankle and foot|gout|M10.071,M10.072
+後天性扁平足|Acquired flat foot|flatfoot pes planus|M21.41,M21.42
+拇趾外翻|Hallux valgus|bunion|M20.11,M20.12
+蹠骨痛|Metatarsalgia|metatarsal|M77.41,M77.42
+蹠間神經瘤|Morton neuroma|Morton plantar nerve|G57.61,G57.62
+跗隧道症候群|Tarsal tunnel syndrome|TTS tibial nerve|G57.51,G57.52
+總腓神經病變|Common peroneal neuropathy|peroneal lateral popliteal|G57.31,G57.32
+垂足|Foot drop|drop foot|M21.371,M21.372
+踝關節僵硬|Ankle stiffness|stiffness|M25.671,M25.672
+@neuro
+腦梗塞後遺偏癱（右慣用／左非慣用）|Hemiplegia following cerebral infarction|stroke 中風 CVA 半身不遂|I69.351,I69.354
+腦出血後遺偏癱（右慣用／左非慣用）|Hemiplegia following ICH|stroke 中風 ICH|I69.151,I69.154
+腦梗塞後遺失語|Aphasia following cerebral infarction|stroke 中風|I69.320
+腦梗塞後遺構音障礙|Dysarthria following cerebral infarction|stroke 中風|I69.322
+腦梗塞後遺吞嚥障礙|Dysphagia following cerebral infarction|stroke 中風|I69.391
+腦梗塞後遺運動失調|Ataxia following cerebral infarction|stroke 中風|I69.393
+腦梗塞（急性期）|Cerebral infarction|stroke 中風 acute|I63.9
+腦出血（急性期）|Intracerebral hemorrhage|stroke 中風 ICH acute|I61.9
+痙攣性偏癱（右慣用／左非慣用）|Spastic hemiplegia|hemiplegia|G81.11,G81.14
+下半身癱瘓，不完全|Paraplegia, incomplete|SCI 脊髓損傷|G82.22
+下半身癱瘓，完全|Paraplegia, complete|SCI 脊髓損傷|G82.21
+四肢癱瘓 C5-C7，不完全|Quadriplegia C5-C7, incomplete|tetraplegia SCI 脊髓損傷|G82.54
+四肢癱瘓 C1-C4，不完全|Quadriplegia C1-C4, incomplete|tetraplegia SCI 脊髓損傷|G82.52
+頭部外傷後遺症|Sequela of traumatic brain injury|TBI 腦傷|S06.9X9S
+巴金森氏病|Parkinson's disease|PD 帕金森|G20
+多發性硬化症|Multiple sclerosis|MS|G35
+顏面神經麻痺|Bell's palsy|facial palsy 顏面神經|G51.0
+格林巴利症候群|Guillain-Barre syndrome|GBS|G61.0
+多發性神經病變|Polyneuropathy|neuropathy|G62.9
+第二型糖尿病併多發性神經病變|Type 2 DM with diabetic polyneuropathy|DPN DM|E11.42
+口咽期吞嚥障礙|Oropharyngeal dysphagia|dysphagia 吞嚥|R13.12
+步態不穩|Unsteadiness on feet|gait balance|R26.81
+步態異常|Gait abnormality|gait|R26.9
+反覆跌倒|Repeated falls|fall|R29.6
+阿茲海默症|Alzheimer's disease|AD dementia 失智|G30.9
+神經性膀胱|Neurogenic bladder|NBD|N31.9
+良性陣發性姿勢性眩暈|BPPV|vertigo 眩暈|H81.11,H81.12,H81.13
+@peds
+發展遲緩（里程碑延遲）|Delayed milestone|DD 發展遲緩|R62.0
+未明示之發展遲緩|Lack of expected normal physiological development|DD 發展遲緩|R62.50
+動作發展障礙|Developmental coordination disorder|DCD motor|F82
+表達性語言障礙|Expressive language disorder|speech delay 語言遲緩|F80.1
+混合接受表達性語言障礙|Mixed receptive-expressive language disorder|speech delay 語言遲緩|F80.2
+構音／音韻障礙|Phonological disorder|articulation 構音|F80.0
+語言發展障礙，未明示|Developmental speech / language disorder|speech delay 語言遲緩|F80.9
+兒童期口吃|Childhood onset fluency disorder|stuttering 口吃|F80.81
+自閉症|Autism spectrum disorder|ASD autism|F84.0
+注意力不足（不專注型）|ADHD, inattentive type|ADD ADHD 注意力|F90.0
+注意力不足過動（混合型）|ADHD, combined type|ADHD 過動|F90.2
+學習障礙|Developmental disorder of scholastic skills|LD|F81.9
+輕度智能不足|Mild intellectual disability|ID|F70
+腦性麻痺－痙攣型雙側癱|Spastic diplegic cerebral palsy|CP|G80.1
+腦性麻痺－痙攣型四肢癱|Spastic quadriplegic cerebral palsy|CP|G80.0
+腦性麻痺－痙攣型偏癱|Spastic hemiplegic cerebral palsy|CP|G80.2
+腦性麻痺，未明示|Cerebral palsy|CP|G80.9
+先天性斜頸|Congenital muscular torticollis|CMT torticollis|Q68.0
+斜頭畸形|Plagiocephaly|頭型|Q67.3
+唐氏症|Down syndrome|trisomy 21|Q90.9
+青少年特發性脊椎側彎|Adolescent idiopathic scoliosis|AIS 側彎|M41.129
+臂神經叢產傷 Erb|Erb's palsy due to birth injury|brachial plexus|P14.0
+@other
+骨質疏鬆（無骨折）|Osteoporosis|骨鬆|M81.0
+纖維肌痛症|Fibromyalgia|FM|M79.7
+肌少症|Sarcopenia|sarcopenia|M62.84
+全身性肌無力|Generalized muscle weakness|weakness|M62.81
+失能／體能下降|Deconditioning / debility|malaise 虛弱|R53.81
+類風濕性關節炎|Rheumatoid arthritis|RA|M06.9
+多關節退化|Polyosteoarthritis|OA|M15.9
+關節置換術後照護|Aftercare following joint replacement|aftercare|Z47.1
+其他骨科術後照護|Orthopedic aftercare|aftercare|Z47.89
+乳房切除後淋巴水腫|Postmastectomy lymphedema|lymphedema|I97.2
+淋巴水腫|Lymphedema|lymphedema|I89.0
+膝下截肢狀態|S/P below-knee amputation|BKA|Z89.511,Z89.512
+膝上截肢狀態|S/P above-knee amputation|AKA|Z89.611,Z89.612
+幻肢痛|Phantom limb pain|phantom|G54.6
+下肢複雜性局部疼痛症候群 I 型|CRPS type I, lower limb|CRPS RSD|G90.521,G90.522,G90.523
+慢性阻塞性肺病|COPD|pulmonary rehab|J44.9
+第二型糖尿病|Type 2 DM|DM|E11.9
+高血壓|Hypertension|HTN|I10
+高血脂|Hyperlipidemia|lipid|E78.5
