@@ -46,6 +46,7 @@ section>h2{font-size:34px;line-height:1;margin:2px 0 0;color:var(--brand2)}
 .tw{display:flex;align-items:stretch;border:1px solid var(--line);border-radius:6px;overflow:hidden}.tw>.c{border:0;border-radius:0}
 .sug{border-color:var(--brand2);box-shadow:0 0 0 2px var(--brand2)}
 .ask{border:1px solid var(--line);border-radius:50%;background:var(--card);color:var(--brand2);width:28px;height:28px;font-weight:700;padding:0;line-height:1}
+#zhn{width:100%;font-size:14px;color:var(--mute)}#zhn:empty{display:none}#zhn mark{background:#fff3c4;color:var(--ink);padding:1px 5px;border-radius:4px}
 #gap{width:100%}#gap .gl{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:6px;margin:6px 0}
 #gap .gl button{border:1px solid var(--line);background:var(--card);border-radius:6px;padding:6px 10px;text-align:left;min-height:44px}#gap .gl button:hover{border-color:var(--ink)}
 #gap .gl b{display:block}#gap .gl span{display:block;font-size:14px;line-height:1.35;color:var(--mute)}#gap .gl .i{border:2px solid var(--pos)}
@@ -96,6 +97,14 @@ aside h3{margin:0;font-size:18px}
 .g{background:var(--card);border:1px solid var(--line);border-radius:6px;min-height:40px;padding:0 12px}
 details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer;min-height:36px;padding:6px 0;font-weight:600}
 .opt{display:flex;flex-wrap:wrap;gap:4px 18px}.opt label{display:flex;gap:6px;align-items:center;min-height:36px}
+body.cl .ask:not([data-act]),body.cl #sugl,body.cl #dxsugR,body.cl main p.hint:not(.k),body.cl .lk[data-act^="g:"],body.cl [data-act="guide"],body.cl [data-tn] small,body.cl .teach,body.cl:not(.go) #gap{display:none!important}
+body.cl .how{background:none;color:var(--mute);font-weight:400;min-width:32px}body.cl .how:hover{background:var(--soft);color:var(--ink)}body.cl .ask{color:var(--mute);font-weight:400}
+body.cl #how .c::before{content:none!important}body.cl #how{width:min(480px,calc(100vw - 24px));border-width:1px;border-color:var(--line);font-size:15px;padding:8px 14px 10px}body.cl #how h3{font-size:17px;margin-right:auto}body.cl #how dl{margin:4px 0}
+body.cl #tpl p.hint{display:block!important}
+body.cl .sug{box-shadow:none}body.cl .c{white-space:nowrap}body.cl #alerts p{padding:3px 10px;font-size:14px;margin-bottom:4px}
+body.cl .t2>span,body.cl .t2 .c,body.cl .tw .c{display:flex;align-items:center}
+#cnt{border:1px solid var(--edge);background:var(--card);color:var(--mute);border-radius:13px;min-width:28px;height:26px;padding:0 8px;font-size:14px;line-height:1}
+#tip{position:fixed;z-index:20;background:var(--ink);color:#fff;font-size:17px;line-height:1.35;padding:5px 12px;border-radius:6px;pointer-events:none;max-width:min(420px,92vw);box-shadow:0 3px 10px rgba(0,0,0,.25)}#tip small{display:block;font-size:13px;opacity:.85}
 #toast{position:fixed;left:50%;bottom:76px;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;z-index:9;display:flex;gap:12px;align-items:center;max-width:92vw}
 #toast button{background:none;border:0;color:inherit;text-decoration:underline;min-height:32px}
 #bar{display:none}#bar.off{display:none!important}
@@ -107,9 +116,9 @@ details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer;mi
 </head>
 <body>
 <header>
- <div class="top"><h1>復健科門診 SOAP</h1>
+ <div class="top"><h1 id="ttl">復健科門診 SOAP</h1>
   <div class="pair"><button id="vNew">初診</button><button id="vFu">複診</button><button id="vRn">續開復健</button></div>
-  <button id="vMemo">記問題</button><button id="clear">下一位（清空）</button></div>
+  <button id="vCl" title="快捷鍵 F2">看診畫面</button><button id="vMemo">記問題</button><button id="clear">下一位（清空）</button></div>
  <nav id="tabs" role="tablist" aria-label="部位"></nav>
 </header>
 <main>
@@ -158,6 +167,7 @@ details{border-top:1px solid var(--line);padding:6px 0}summary{cursor:pointer;mi
  <div id="mList"></div>
  <div id="mEnd" hidden><div class="chips"><button class="b" id="mCopy">複製全部</button><button class="g" id="mFile">存成文字檔</button><button class="g" id="mClr">全部清掉</button></div>
  <textarea id="mOut" class="wide" rows="4" aria-label="要給 Claude 的清單" readonly hidden></textarea></div></div>
+<div id="tip" role="tooltip" hidden></div>
 <div id="toast" role="status" hidden></div>
 <script type="text/plain" id="icd">0A000	00Cholera due to Vibrio cholerae 01, biovar cholerae
 31	16eltor
@@ -74816,6 +74826,168 @@ function scheck(a,b,sev) {
  for (const [r,q] of [[/\bright\b/gi,/\b(right|R)\b/gi],[/\bleft\b/gi,/\b(left|L)\b/gi]]) if ((a.match(r)||[]).length>(b.match(q)||[]).length) return 'side';
  return ''}
 
+// 中文 S → 英文。只有整小句每個字都認得才轉；認不得、否認範圍不清楚、或轉完症狀有無對不起來，就整小句保留原文
+// zhEn(原文) 回傳 {en:英文, left:[沒轉的原文], n:轉了幾小句}
+const ZNUM = '(?:\\d+(?:\\.\\d+)?(?:\\s*[-~到至]\\s*\\d+)?|[一二兩三四五六七八九十]+)';
+const zdig = {一:1,二:2,兩:2,三:3,四:4,五:5,六:6,七:7,八:8,九:9};
+const znum = s => {s = s.trim();if (/^\d/.test(s)) return s.replace(/\s*[-~到至]\s*/,'-');if (/^[一二兩三四五六七八九]{2}$/.test(s)) return zdig[s[1]]===zdig[s[0]]+1?zdig[s[0]]+'-'+zdig[s[1]]:null;
+ const m = /^([一二兩三四五六七八九])?十([一二三四五六七八九])?$/.exec(s);if (m) return String((m[1]?zdig[m[1]]:1)*10+(m[2]?zdig[m[2]]:0));return zdig[s]?String(zdig[s]):null};
+const ZUNIT = {分鐘:'minute',小時:'hour',天:'day',日:'day',週:'week',周:'week',個星期:'week',星期:'week',個禮拜:'week',禮拜:'week',個月:'month',年:'year'};
+const zalt = o => Object.keys(o).sort((a,b) => b.length-a.length).map(x => x.replace(/[.*+?^${}()|[\]\\\/]/g,'\\$&')).join('|');
+const ZU = zalt(ZUNIT),ZDUR = '(?:(?:大概|大約|約)?(?:半年|半個月|半天|一個半月|一年半|兩年半|(?:好幾|幾)(?:'+ZU+')|(?:快|將近)?'+ZNUM+'\\s*(?:多|個多)?\\s*(?:'+ZU+')多?)(?:左右)?)';
+const zdur = s => {const ab = /^(大概|大約|約)|左右$/;if (ab.test(s)) {const d = zdur(s.replace(/^(大概|大約|約)/,'').replace(/左右$/,''));return d&&'about '+d}const fix = {半年:'6 months',半個月:'2 weeks',半天:'half a day',一個半月:'1.5 months',一年半:'1.5 years',兩年半:'2.5 years'};if (fix[s]) return fix[s];
+ let m = new RegExp('^(?:好幾|幾)('+ZU+')$').exec(s);if (m) return 'several '+ZUNIT[m[1]]+'s';
+ m = new RegExp('^(快|將近)?('+ZNUM+')\\s*(個多|多)?\\s*('+ZU+'|月)(多)?$').exec(s);if (!m) return null;const n = znum(m[2]),u = ZUNIT[m[4]]||(m[4]==='月'&&'month');return n&&u?(m[1]?'almost ':m[3]||m[5]?'over ':'')+n+' '+u+(n==='1'?'':'s'):null};
+const ZSIDE = {右側:'right',左側:'left',右邊:'right',左邊:'left',右:'right',左:'left',雙側:'bilateral',兩側:'bilateral',兩邊:'bilateral',雙:'bilateral',兩:'bilateral','right':'right','left':'left','R':'right','L':'left'};
+const ZLOC = {外側:'lateral',內側:'medial',前側:'anterior',前面:'anterior',前方:'anterior',後側:'posterior',後面:'posterior',後方:'posterior'};
+const ZPART = {肩膀:'shoulder',肩部:'shoulder',肩關節:'shoulder',肩:'shoulder',肩頸:'neck and shoulder',脖子:'neck',頸部:'neck',頸椎:'neck',頸:'neck',肩胛骨:'scapular',肩胛:'scapular',上背部:'upper back',上背:'upper back',背部:'back',背:'back',下背部:'low back',下背:'low back',腰部:'low back',尾椎:'coccyx',尾骨:'coccyx',虎口:'first web space',腰:'low back',
+ 手肘:'elbow',肘部:'elbow',肘:'elbow',手腕:'wrist',腕部:'wrist',腕:'wrist',手臂:'arm',上臂:'upper arm',前臂:'forearm',手掌:'palm',手背:'dorsal hand',手指:'finger',手:'hand',大拇指:'thumb',拇指:'thumb',食指:'index finger',中指:'middle finger',無名指:'ring finger',小指:'little finger',
+ 臀部:'buttock',屁股:'buttock',臀:'buttock',鼠蹊部:'groin',鼠蹊:'groin',髖關節:'hip',髖部:'hip',髖:'hip',大腿:'thigh',膝蓋:'knee',膝關節:'knee',膝:'knee',小腿:'calf',腳踝:'ankle',踝關節:'ankle',踝:'ankle',腳跟:'heel',足跟:'heel',腳底:'sole',足底:'sole',腳背:'dorsal foot',腳趾:'toe',大腳趾:'big toe',大拇趾:'big toe',腳掌:'foot',腳底板:'sole',後腳跟:'posterior heel',
+ 下肢:'lower limb',上肢:'upper limb',shoulder:'shoulder',neck:'neck',elbow:'elbow',wrist:'wrist',hip:'hip',knee:'knee',ankle:'ankle'};
+const ZFOOT = {腳:'leg',腿:'leg'};
+const ZSYM = {疼痛:'pain',痛:'pain',不舒服:'discomfort',痠痛:'soreness',酸痛:'soreness',痠:'soreness',酸:'soreness',悶痛:'dull pain',刺痛:'stabbing pain',抽痛:'throbbing pain',灼熱感:'burning sensation',灼熱:'burning sensation',麻木:'numbness',麻麻的:'numbness',發麻:'numbness',麻:'numbness',無力:'weakness',沒力:'weakness',沒有力氣:'weakness',沒力氣:'weakness',僵硬:'stiffness',卡卡的:'stiffness',卡卡:'stiffness',緊繃:'tightness',很緊:'tightness',腫脹:'swelling',腫起來:'swelling',腫:'swelling',瘀青:'bruising',pain:'pain',numbness:'numbness',weakness:'weakness',stiffness:'stiffness',swelling:'swelling',soreness:'soreness'};
+const ZITEM = {外傷:'trauma',受傷:'injury',跌倒:'falls',撞到:'trauma',扭傷:'sprain',扭到:'sprain',發燒:'fever',發冷:'chills',畏寒:'chills',體重減輕:'weight loss',體重下降:'weight loss',變瘦:'weight loss',放射痛:'radiating pain',放射:'radiation',大小便失禁:'bowel/bladder incontinence',大小便異常:'bowel/bladder dysfunction',大小便問題:'bowel/bladder dysfunction',尿失禁:'urinary incontinence',會陰麻:'saddle numbness',會陰部麻:'saddle numbness',晨僵:'morning stiffness',夜間痛:'night pain',頭痛:'headache',頭暈:'dizziness',胸痛:'chest pain',喘:'dyspnea',走路不穩:'unsteady gait',紅腫:'redness and swelling',軟腳:'giving way',卡住:'locking',彈響:'clicking',喀喀聲:'clicking',聲音:'clicking',脫臼:'dislocation',癌症:'cancer',癌症病史:'history of cancer'};
+const ZDIS = {第二型糖尿病:'type 2 DM',糖尿病:'DM',高血壓:'HTN',高血脂:'hyperlipidemia',痛風:'gout',骨質疏鬆:'osteoporosis',骨鬆:'osteoporosis',心臟病:'heart disease',慢性腎病:'CKD',腎臟病:'CKD',中風:'stroke',氣喘:'asthma',類風濕性關節炎:'RA',類風濕關節炎:'RA',類風濕:'RA',僵直性脊椎炎:'AS',甲狀腺亢進:'hyperthyroidism',甲狀腺低下:'hypothyroidism',癌症:'cancer',乳癌:'breast cancer',肺癌:'lung cancer',大腸癌:'colon cancer',攝護腺癌:'prostate cancer',B肝:'hepatitis B',DM:'DM',HTN:'HTN'};
+const ZTRIG = {抬手:'overhead activity',手抬高:'overhead activity',手舉高:'overhead activity',舉手:'overhead activity',舉高:'overhead activity',抬高:'overhead activity',手往後:'reaching behind back',手背後:'reaching behind back',手伸到背後:'reaching behind back',扣內衣:'fastening bra behind back',穿衣服:'dressing',梳頭:'combing hair',側睡:'side-lying',睡右邊:'lying on right side',睡左邊:'lying on left side',右側睡:'lying on right side',左側睡:'lying on left side',壓到:'direct pressure',按壓:'pressing',
+ 提重物:'carrying heavy objects',拿重物:'carrying heavy objects',搬重物:'heavy lifting',提東西:'carrying objects',拿東西:'carrying objects',擰毛巾:'wringing towels',扭毛巾:'wringing towels',轉門把:'turning doorknobs',開瓶蓋:'opening jars',抓握:'gripping',抓東西:'gripping',握拳:'making a fist',用力握:'gripping',打字:'typing',用電腦:'computer use',滑手機:'phone use',抱小孩:'carrying a child',騎車:'riding',騎機車:'riding a scooter',開車:'driving',投球:'throwing',打球:'playing ball',打羽球:'playing badminton',打網球:'playing tennis',做家事:'housework',
+ 彎腰:'bending forward',前彎:'bending forward',後仰:'bending backward',往後仰:'bending backward',久坐:'prolonged sitting',坐久:'prolonged sitting',坐久了:'prolonged sitting',久站:'prolonged standing',站久:'prolonged standing',站久了:'prolonged standing',久走:'prolonged walking',走久:'prolonged walking',走久了:'prolonged walking',走路:'walking',翻身:'turning over in bed',起床:'getting out of bed',起身:'standing up',站起來:'standing up',坐到站:'sit to stand',咳嗽:'coughing',打噴嚏:'sneezing',抬頭:'looking up',仰頭:'looking up',低頭:'looking down',轉頭:'turning the head',轉脖子:'turning the head',
+ 上樓:'going upstairs',上樓梯:'going upstairs',下樓:'going downstairs',下樓梯:'going downstairs',上下樓:'going up and down stairs',上下樓梯:'going up and down stairs',爬樓梯:'climbing stairs',蹲下:'squatting',蹲:'squatting',跪:'kneeling',跪下:'kneeling',跑步:'running',跑:'running',跳:'jumping',踩地:'weight bearing',踩:'weight bearing',站整天:'prolonged standing',投籃:'shooting a basketball',手握緊:'gripping',拿水壺:'lifting a kettle',拿杯子:'holding a cup',盤腿:'cross-legged sitting',久坐站起來:'standing up after prolonged sitting',久坐起來:'standing up after prolonged sitting',坐著:'sitting',站著:'standing',手往後伸:'reaching behind back',寫字:'writing',切菜:'chopping',洗頭:'washing hair',游泳:'swimming',重訓:'weight training',深呼吸:'deep breathing',睡覺壓到:'lying on it',側睡壓到:'side-lying',下樓和久坐站起來:'going downstairs and standing up after sitting',墊腳:'tiptoeing',踮腳:'tiptoeing',翹腳:'crossing legs',穿襪子:'putting on socks',穿鞋:'putting on shoes',穿鞋襪:'putting on shoes and socks',活動:'activity',動:'movement',用力:'exertion',運動:'exercise',工作:'work',天氣冷:'cold weather',變天:'weather change'};
+const ZREL = {休息:'rest',熱敷:'heat',冰敷:'icing',吃止痛藥:'pain medication',止痛藥:'pain medication',吃藥:'medication',貼藥布:'topical patches',貼布:'topical patches',按摩:'massage',復健:'rehabilitation',做復健:'rehabilitation',坐下:'sitting',坐下來:'sitting',坐著:'sitting',躺下:'lying down',躺著:'lying down',平躺:'lying down',彎腰:'bending forward',甩手:'shaking the hand',甩一甩:'shaking the hand',甩一甩手:'shaking the hand',站起來:'standing up',動一動:'movement',活動:'activity',伸展:'stretching',拉筋:'stretching',走一走:'walking',針灸:'acupuncture',打針:'injection'};
+const ZTX = {復健:'rehabilitation',針灸:'acupuncture',推拿:'manual therapy',整骨:'manipulation',電療:'electrotherapy',震波:'ESWT',體外震波:'ESWT',PRP:'PRP injection',類固醇:'steroid injection',葡萄糖:'dextrose injection',玻尿酸:'hyaluronic acid injection',針:'injection',手術:'surgery',刀:'surgery',止痛藥:'pain medication',中醫:'traditional Chinese medicine treatment',X光:'X-ray',MRI:'MRI',核磁共振:'MRI',超音波:'ultrasound'};
+const ZMED = {阿斯匹靈:'aspirin',抗凝血劑:'anticoagulants',抗凝血藥:'anticoagulants',抗血小板藥:'antiplatelet agents',止痛藥:'pain medication',類固醇:'steroids',血壓藥:'antihypertensives',高血壓藥:'antihypertensives',糖尿病藥:'DM medication',安眠藥:'hypnotics',肌肉鬆弛劑:'muscle relaxants'};
+const ZADV = {都:'',有一點:'mild',有點:'mild',有些:'mild',稍微:'mild',微微:'mild',輕微:'mild',很:'severe',非常:'severe',超:'severe',劇烈:'severe',一直:'constant',持續:'constant',偶爾:'occasional',有時候會:'occasional',有時會:'occasional',有時候:'occasional',有時:'occasional',常常:'frequent',經常:'frequent',常:'frequent',會:'',都會:'',也會:'',還會:'',覺得:'',感覺:'',有:'',也:'',還:''};
+const zlist = (S,o) => S.split(/、|和|跟|及|與|或是|或|,|又|還有/).filter(Boolean).map(x => o[x.trim()]);
+const ZL = o => '(?:'+zalt(o)+')(?:(?:、|和|跟|及|與|或是|或|還有)(?:'+zalt(o)+'))*';
+const ZP = {...ZPART,...ZFOOT},zP1 = '(?:'+zalt(ZSIDE)+')?\\s*(?:'+zalt(ZLOC)+')?\\s*(?:手(?:的|部)?(?=大?拇指|食指|中指|無名指|小指))?(?:'+zalt(ZP)+')(?:到(?:'+zalt({拇指:1,食指:1,中指:1,無名指:1,小指:1})+'))?\\s*(?:的)?(?:'+zalt(ZLOC)+')?';
+const zpart = s => {const m = new RegExp('^('+zalt(ZSIDE)+')?\\s*('+zalt(ZLOC)+')?\\s*(?:手(?:的|部)?(?=大?拇指|食指|中指|無名指|小指))?('+zalt(ZP)+')(?:到(拇指|食指|中指|無名指|小指))?\\s*(?:的)?('+zalt(ZLOC)+')?$').exec(s.trim());if (!m||(m[2]&&m[5])) return null;
+ return [m[1]&&ZSIDE[m[1]],ZLOC[m[2]||m[5]],ZP[m[3]]+(m[4]?' to '+ZPART[m[4]]:'')].filter(Boolean).join(' ')};
+const zparts = s => {const a = s.replace(/([腳足])跟(?=$|[^左右雙兩])/g,'$1踵').split(/、|和|跟|及|與/).map(x => zpart(x.replace('踵','跟')));return a.includes(null)?null:a.join(' and ')};
+const ZPL = zP1+'(?:(?:、|和|跟|及|與)'+zP1+')*',ZS = '(?:'+zalt(ZSYM)+')(?:(?:、|和|跟|及|與|又|或)?(?:'+zalt(ZSYM)+'))*',ZA = '(?:'+zalt(ZADV)+')*';
+const zsyms = s => {const o = [],r = new RegExp('^(?:、|和|跟|及|與|又|或)?('+zalt(ZSYM)+')');while (s) {const m = r.exec(s);if (!m) return null;o.push(ZSYM[m[1]]);s = s.slice(m[0].length)}return [...new Set(o)]};
+const zadv = s => {const o = [],r = new RegExp('^('+zalt(ZADV)+')');while (s) {const m = r.exec(s);if (!m) return null;if (ZADV[m[1]]) o.push(ZADV[m[1]]);s = s.slice(m[0].length)}return o.length>1?null:o[0]||''};
+const zj = a => a.length<3?a.join(' and '):a.slice(0,-1).join(', ')+' and '+a[a.length-1];
+const zcc = (p,a,s) => {const P = p?zparts(p):'',A = zadv(a||''),S = zsyms(s);return P===null||A===null||!S?null:[A,P,zj(S)].filter(Boolean).join(' ')};
+const zno = a => a.includes(undefined)||a.includes(null)?null:a.map(x => 'no '+x).join(', ');
+const ZW = '(?:的時候|的時侯|時候|時|後|就|會|都|也|還|容易|特別|更|比較|最|很|有點|都|起來)*',ZNEG = '(?:沒有|沒|無|否認|不會|並沒有|並無)',ZNO2 = '(?:什麼|任何|特別的?)?',ZD = '(?:已經|有|持續)*';
+// [規則, 轉法, 1=否認句]
+const ZPH = [
+ ['(?:手|手臂)?(?:沒辦法|無法|不能|很難)(?:往後|伸到背後|摸到背後)(?:扣內衣)?|手(?:還是)?(?:沒辦法|無法)摸到背後','limited reaching behind back'],['(?:覺得|感覺|會|有點)*(?:肩膀|膝蓋|腳踝|關節)?不穩','instability'],['(?:以前|曾經?)?脫臼過','previous dislocation'],['(?:走路)?像?踩棉花','unsteady gait'],
+ ['扣(?:鈕扣|釦子|扣子)(?:很|有點)?(?:困難|不順)|扣(?:鈕扣|釦子|扣子)越來越不順','difficulty buttoning'],['(?:兩手|雙手|手)(?:變)?笨拙','hand clumsiness'],['脖子轉不過去','limited neck rotation'],['(?:整天|長時間|長期|常常?)(?:用|打|看)電腦','prolonged computer use'],['(?:常|會|平常)*打(?:羽球)','plays badminton'],['(?:常|會|平常)*打網球','plays tennis'],
+ ['(?:右手|左手)?(?:大拇指|中指|無名指|環指|食指|小指|手指)會(?:卡住|彈一下)',m => {const p = zparts(m[0].replace(/會.*/,'').replace('環指','無名指').replace(/^(右|左)手(?=.)/,'$1'));return p&&p+' triggering'}],['(?:會)?彈一下','triggering'],
+ ['(?:啪一聲|聽到啪一聲)','popping sound'],['(?:馬上|立刻)腫(?:起來)?','immediate swelling'],['(?:走路)?會?軟腳','giving way'],['墊不起來|(?:之後)?不能墊腳','unable to tiptoe'],['穿襪子(?:很)?困難','difficulty putting on socks'],['盤腿會卡','catching with cross-legged sitting'],['走久會跛','limping after prolonged walking'],['走路(?:會)?跛','limping'],
+ ['(?:最近)?尿不(?:太)?出來','urinary retention'],['會陰(?:部)?麻麻的','saddle numbness'],['(?:不明原因)體重(?:減輕|下降)(\\d+)\\s*公斤',m => 'unexplained weight loss of '+m[1]+' kg'],['體重(\\d+)\\s*公斤',m => 'body weight '+m[1]+' kg'],['以前(?:有)?乳癌','history of breast cancer'],['落枕','stiff neck'],
+ ['走路(?:要|用|需要)拐杖','walks with a cane'],['走路(?:要|用|需要)助行器','walks with a walker'],['(?:喝水|吃東西|吃飯)會嗆(?:到)?',m => 'choking when '+(/喝/.test(m[0])?'drinking':'eating')],['(?:右手|左手|手)會抖',m => (/右/.test(m[0])?'right ':/左/.test(m[0])?'left ':'')+'hand tremor'],['動作變慢','slowness of movement'],['走小碎步','shuffling gait'],['(?:說話|講話)不(?:太)?清楚','unclear speech'],['頭暈想吐','dizziness and nausea'],
+ ['睡不(?:太)?好|晚上睡不好','poor sleep'],['腳會抽筋','leg cramps'],['早產','preterm birth'],['足月','full-term birth'],['新手媽媽','new mother'],['抽菸','smoker'],['沒有抽菸|不抽菸','non-smoker'],['洗腎','on dialysis'],['裝(?:有)?心律調節器','pacemaker'],['(?:右邊|左邊)?嘴角?歪(?:掉)?',m => (/右/.test(m[0])?'right ':/左/.test(m[0])?'left ':'')+'facial droop'],['眼睛閉不起來','unable to close the eye'],['(?:運動|活動)(?:完|後)(?:會|就|比較)*好(?:一點)?','better with activity'],['還是抬不起來','limited arm elevation'],
+ ['(?:目前)?沒(?:有)?(?:在)?吃藥','not taking any medication'],['做過復健(?:都|也)?沒(?:有)?(?:效果?|改善)','previous rehabilitation without improvement'],['打過針(?:都|也)?沒(?:有)?(?:效果?|改善)','previous injection without improvement'],['沒(?:有)?聽到(?:啪一聲|聲音)','no popping sound',1],['(右|左)(?:邊|手|腳|側)比較(?:嚴重|痛)',m => 'worse on the '+ZSIDE[m[1]]+' side'],['(右|左)邊比(右|左)邊(?:嚴重|痛)',m => m[1]===m[2]?null:ZSIDE[m[1]]+' side worse than '+ZSIDE[m[2]]],
+ ['(?:整天|長時間|長期|常常?)?(?:低頭)滑手機','frequent phone use with neck flexion'],['搬重物(?:之)?後開始','started after heavy lifting'],['(?:跌倒|摔倒)(?:之)?後開始','started after a fall'],['彎曲受限','limited flexion'],['伸直受限','limited extension'],['(?:之前|以前)?(?:跌倒|摔倒)過','previous fall'],
+ ['梳頭(?:很)?困難','difficulty combing hair'],['搬重物(?:之)?後閃到','strain after heavy lifting'],['側睡(?:時)?會痛醒','waking with pain when side-lying'],['有(?:在)?冰敷','icing'],['角度(?:有)?進步','improved ROM'],['早上會卡住','morning locking'],['(?:脖子)?轉頭受限','limited neck rotation'],['(?:走路)(?:要|用|需要)四腳拐','walks with a quad cane'],['吞嚥(?:正常|沒問題)','no dysphagia',1],['體重沒有?(?:減輕|下降|變輕)','no weight loss',1],['(?:晚上|半夜)痛到睡不著','night pain interfering with sleep'],['(?:晚上|半夜)(?:偶爾|有時候?)會?痛','occasional night pain'],['睡醒(?:之)?後開始','started after waking up'],['跌坐(?:之)?後開始','started after a fall onto the buttocks'],
+ ['('+ZPL+')(?:開刀|手術)(?:之)?後('+ZDUR+')',m => {const p = zparts(m[1]),d = zdur(m[2]);return p&&d&&d+' after '+p+' surgery'}],['('+ZPL+')(?:會|都會|一直)*(麻|痛)到('+ZPL+')',m => {const p = zparts(m[1]),q = zparts(m[3]);return p&&q&&p+' '+ZSYM[m[2]]+' radiating to '+q}],['(?:抬|舉)(?:手)?(?:有)?困難','limited arm elevation'],['早上(?:特別|比較)卡','worse stiffness in the morning'],['蹲廁所站不起來','difficulty rising from squatting'],['(?:早上起來|早上)?踩地板?那一下最痛','pain with the first step in the morning'],['常(?:常)?扭到腳踝','recurrent ankle sprains'],['半夜要起來甩手','wakes at night to shake the hand'],['小便(?:正常|沒問題)','no urinary symptoms',1],['沒有嗆(?:到|咳)','no choking',1],['(?:沒有|無)過膝','no radiation below the knee',1],['沒有懷孕','not pregnant',1],
+];
+const ZR = [
+ ...ZPH.map(([s,e,n]) => [s,typeof e==='string'?() => e:e,n]),
+ ['(\\d{1,3}\\s*(?:y\\/?o)?\\s*[FM])\\s+(?=[\\u3400-\\u9fff])',m => m[1]],['(昨天|今天|前天|上週)?(?:早上|晚上|半夜)?突然('+zP1+')('+ZA+')(劇痛|'+zalt(ZSYM)+')',m => {const c = m[4]==='劇痛'?(zpart(m[2])?'severe '+zpart(m[2])+' pain':null):zcc(m[2],m[3],m[4]),w = m[1]?{昨天:'yesterday',今天:'today',前天:'2 days ago',上週:'last week'}[m[1]]:'';return c&&(w?c+' started suddenly '+w:c+' with sudden onset')}],
+ ['(?:昨天|今天|前天)?(?:搬重物|彎腰)?閃到腰',m => 'low back strain'+(/搬/.test(m[0])?' after heavy lifting':'')+(/昨/.test(m[0])?' yesterday':/今/.test(m[0])?' today':/前/.test(m[0])?' 2 days ago':'')],
+ ['('+ZDUR+')(?:前)?(?:開刀|手術|動手術)',m => {const d = zdur(m[1]);return d&&/前/.test(m[0])?'surgery '+d+' ago':null}],
+ ['產後('+ZDUR+')',m => {const d = zdur(m[1]);return d&&d+' postpartum'}],['(右側|左側)(偏癱)('+ZDUR+')',m => {const d = zdur(m[3]);return d&&ZSIDE[m[1]]+' hemiplegia for '+d}],
+ ['('+ZPL+')扭傷('+ZDUR+')?',m => {const p = zparts(m[1]),d = m[2]&&zdur(m[2]);return p&&d!==null?p+' sprain'+(d?' '+d+' ago':''):null}],
+ ['('+ZNUM+')次脫臼',m => znum(m[1])&&'dislocation x '+znum(m[1])],['打過('+ZNUM+')次('+zalt(ZTX)+')',m => znum(m[1])&&'previous '+ZTX[m[2]]+' x '+znum(m[1])],['('+zalt(ZSIDE)+')?('+zalt(ZPART)+')退化',m => (m[1]?ZSIDE[m[1]]+' ':'')+ZPART[m[2]]+' osteoarthritis'],
+ ['('+ZNUM+')歲(半)?的?(阿伯|阿公|阿嬤|阿姨|先生|太太|小姐)',m => m[2]?null:znum(m[1])+' y/o '+(/嬤|姨|太|姐/.test(m[3])?'female':'male')],['今年('+ZNUM+')歲',m => znum(m[1])&&znum(m[1])+' y/o'],
+ ['打籃球(?:的時候|時)?(?:落地)?扭到('+zP1+')',m => {const p = zpart(m[1]);return p&&p+' sprain while playing basketball'}],
+ ['('+zP1+')(紅腫熱痛)('+ZDUR+')?',m => {const p = zpart(m[1]),d = m[3]?zdur(m[3]):'';return p&&d!==null?p+' redness, swelling, warmth and pain'+(d?' for '+d:''):null}],['(?:沒有|無)紅腫熱痛?',() => 'no redness, no swelling, no warmth',1],
+ ['('+ZNUM+')\\s*歲\\s*(?:的)?\\s*(女性|男性|女士|男士|女生|男生|女|男|F|M)?',m => {const n = znum(m[1]);return n&&!/-/.test(n)?n+' y/o'+(m[2]?/女|F/.test(m[2])?' female':' male':''):null}],
+ ['(女性|男性|女|男)\\s*('+ZNUM+')\\s*歲',m => {const n = znum(m[2]);return n&&n+' y/o '+(/女/.test(m[1])?'female':'male')}],
+ ['(?:主訴)?('+ZPL+')('+ZA+')('+ZS+')(?:'+ZD+'('+ZDUR+')(?:了|左右)*)?',m => {const c = zcc(m[1],m[2],m[3]),d = m[4]&&zdur(m[4]);return c&&d!==null?c+(d?' for '+d:''):null}],
+ ['('+ZPL+')('+ZA+')('+ZS+')(?:'+ZD+'('+ZDUR+')(?:了|左右)*)?,?(?:會|並|而且)?(?:傳到|放射到|延伸到|痛到|麻到|電到|傳至|延伸至|放射至)('+ZPL+')',m => {const c = zcc(m[1],m[2],m[3]),d = m[4]&&zdur(m[4]),p = zparts(m[5]);return c&&p&&d!==null?c+(d?' for '+d:'')+', radiating to '+p:null}],
+ ['(?:會)?(?:傳到|放射到|延伸到|痛到|電到|傳至|延伸至|放射至)('+ZPL+')',m => {const p = zparts(m[1]);return p&&'radiating to '+p}],
+ ['(?:不會|沒有)(?:傳到|放射到|延伸到|痛到|傳至|延伸至|放射至)('+ZPL+')',m => {const p = zparts(m[1]);return p&&'no radiation to '+p},1],
+ ['('+ZA+')('+ZS+')(?:'+ZD+'('+ZDUR+')(?:了|左右)*)?',m => {const c = zcc('',m[1],m[2]),d = m[3]&&zdur(m[3]);return c&&d!==null?c+(d?' for '+d:''):null}],
+ ['(?:已經|持續|病程)?('+ZDUR+')了?',m => {const d = zdur(m[1]);return d&&'for '+d}],
+ ['(?:從)?('+ZDUR+')前(?:開始|發生)$',m => {const d = zdur(m[1]);return d&&'started '+d+' ago'}],
+ ['(?:從)?(?:('+ZDUR+')前|(昨天|今天|上週|上個月|去年))開始(?:會|有)?('+ZPL+')('+ZA+')('+ZS+')',m => {const c = zcc(m[3],m[4],m[5]),d = m[1]&&zdur(m[1]);return c&&d!==null?c+' started '+(d?d+' ago':{昨天:'yesterday',今天:'today',上週:'last week',上個月:'last month',去年:'last year'}[m[2]]):null}],
+ ['(?:從)?(昨天|今天|上週|上個月|去年)(?:開始)$',m => 'started '+{昨天:'yesterday',今天:'today',上週:'last week',上個月:'last month',去年:'last year'}[m[1]]],
+ ['(?:'+ZDUR+'前|昨天|今天|前天|上週|上個月)?(?:不小心)?(?:跌倒|摔倒|滑倒|車禍|扭到|受傷)(?:'+ZPL+')?(?!後|過)',m => {const s = m[0],t = new RegExp('^(?:('+ZDUR+')前|(昨天|今天|前天|上週|上個月))').exec(s),w = t?t[1]?(zdur(t[1])||'?')+' ago':{昨天:'yesterday',今天:'today',前天:'2 days ago',上週:'last week',上個月:'last month'}[t[2]]:'';if (/\?/.test(w)) return null;
+  const e = /扭到(.*)$/.exec(s);if (e) {if (!e[1]) return 'sprain'+(w?' '+w:'');const p = zparts(e[1]);return p&&p+' sprain'+(w?' '+w:'')}if (!/(跌倒|摔倒|滑倒|車禍|受傷)$/.test(s)) return null;return (/車禍/.test(s)?'traffic accident':/受傷/.test(s)?'injury':'fell')+(w?' '+w:'')}],
+ ['(跌倒|摔倒|滑倒|車禍|扭到|受傷|搬重物|運動|打球|打羽球|打網球|跑步|手術|開刀|產後|中風)(?:之)?(?:後)?(?:開始|就)?(?:出現)?('+ZPL+')('+ZA+')('+ZS+')(?:'+ZD+'('+ZDUR+')(?:了|左右)*)?',m => {if (!/後/.test(m[0].slice(0,m[1].length+2))) return null;const c = zcc(m[2],m[3],m[4]),d = m[5]&&zdur(m[5]);return c&&d!==null?c+(d?' for '+d:'')+' after '+{跌倒:'a fall',摔倒:'a fall',滑倒:'a fall',車禍:'a traffic accident',扭到:'a sprain',受傷:'an injury',搬重物:'heavy lifting',運動:'exercise',打球:'playing ball',打羽球:'playing badminton',打網球:'playing tennis',跑步:'running',手術:'surgery',開刀:'surgery',產後:'childbirth',中風:'stroke'}[m[1]]:null}],
+ ['('+ZL(ZTRIG)+')'+ZW+'(?:更|比較|最|很|會)?(?:痛|疼痛|不舒服|加重|嚴重|惡化|更痛|痠|痠痛)',m => {const a = zlist(m[1],ZTRIG);return a.includes(undefined)?null:(/後/.test(m[0].slice(m[1].length))?'worse after ':'worse with ')+zj(a)}],
+ ['('+ZL(ZTRIG)+')'+ZW+'(麻|無力|沒力|卡卡|僵硬)',m => {const a = zlist(m[1],ZTRIG);return a.includes(undefined)?null:ZSYM[m[2]]+' with '+zj(a)}],
+ ['('+ZL(ZTRIG)+')(?:的時候|時|都|也)*(?:不會|不|沒有)(痛|麻|不舒服)',m => {const a = zlist(m[1],ZTRIG);return a.includes(undefined)?null:'no '+ZSYM[m[2]]+' with '+a.join(' or ')},1],
+ ['('+ZL(ZTRIG)+')(?:的時候|時|後)?(?:會|就)?('+ZPL+')('+ZA+')('+ZS+')',m => {const a = zlist(m[1],ZTRIG),c = zcc(m[2],m[3],m[4]);return a.includes(undefined)||!c?null:c+' with '+zj(a)}],
+ ['('+ZL(ZREL)+')(?:一下|之後|後|就|會|有|可以|能|稍微)*(?:比較|稍微)?(?:好一點|好一些|好轉|好|改善|緩解|減輕|舒服|舒服一點)',m => {const a = zlist(m[1],ZREL);return a.includes(undefined)?null:'better with '+zj(a)}],
+ ['('+ZL(ZREL)+')(?:後|也|都)*(?:沒有|沒|無)(?:什麼|明顯)?(?:效果?|改善|用|幫助|好轉)',m => {const a = zlist(m[1],ZREL);return a.includes(undefined)?null:'no relief with '+a.join(' or ')},1],
+ ['(?:晚上|半夜|夜間|睡覺|睡覺時)(?:會|有時會|常常?|都會|也會)*痛醒',() => 'night pain waking from sleep'],['(?:晚上|半夜|夜間)(?:會|都會|也會|睡覺會|也)*痛',() => 'night pain'],['(?:晚上|夜間)(?:更|比較|最|特別)(?:痛|嚴重)',() => 'worse at night'],['(?:早上|早晨)(?:更|比較|最|特別)(?:痛|嚴重)',() => 'worse in the morning'],
+ ['(?:晚上|半夜|夜間|睡覺時?)(?:會|常常?|都會|也會)*麻醒',() => 'numbness waking from sleep at night'],['(?:晚上|半夜|夜間)(?:不會|沒有|都不會)痛醒?',() => 'no night pain',1],['(?:不會|沒有)(?:半夜|晚上|夜間)?痛醒',() => 'no night pain',1],['(?:休息|不動|靜止|靜止不動)(?:時|的時候)?(?:也|還是|都|仍)*(?:會)?痛',() => 'rest pain'],['(?:休息|不動|靜止)(?:時|的時候)?(?:都|就)?(?:不會|不|沒有)痛',() => 'no rest pain',1],
+ ['(?:早上|起床|早上起床|早上起來)(?:時|會|都會|後)*(?:僵硬|卡卡的?|很?僵)(?:'+ZD+'('+ZDUR+'))?',m => {const d = m[1]&&zdur(m[1]);return d===null?null:'morning stiffness'+(d?' for '+d:'')}],['晨僵(?:'+ZD+'('+ZDUR+'))',m => {const d = zdur(m[1]);return d&&'morning stiffness for '+d}],
+ ['(?:早上|起床|下床|早上下床|早上起床)?(?:的)?第一步(?:會|最|特別|就|很)*痛',() => 'first-step pain in the morning'],
+ ['(?:早上|起床|下床|早上下床|早上起床|剛下床)(?:的)?(?:第一步)(?:會|時)?('+ZPL+')('+ZA+')('+ZS+')',m => {const c = zcc(m[1],m[2],m[3]);return c&&c+' with the first step in the morning'}],['(外側|內側|前側|後側)('+ZS+')',m => {const a = zsyms(m[2]);return a&&ZLOC[m[1]]+' '+zj(a)}],['(?:還)?(?:可以|能|會)(?:自己)?(?:走路|走|踩地)',() => 'able to walk'],
+ ['(?:走路?|站)\\s*('+ZDUR+')(?:左右)?(?:就|會|要|得|需要|必須)*(?:休息|坐下|坐下來休息|停下來)',m => {const d = zdur(m[1]);return d&&/minute|hour/.test(d)?'needs rest after '+(m[0][0]==='站'?'standing':'walking')+' for '+d:null}],
+ ['(?:目前|現在|疼痛|疼痛指數|痛|大概|約|VAS|NRS|:|\\s)*('+ZNUM+')\\s*(?:分|\\/\\s*10)(?!鐘)',m => {const n = znum(m[1]);return n&&n.split('-').every(x => +x<=10)?'VAS '+n+'/10':null}],['(?:VAS|NRS)\\s*:?\\s*(\\d+(?:\\s*[-~到]\\s*\\d+)?)',m => {const n = znum(m[1]);return n.split('-').every(x => +x<=10)?'VAS '+n+'/10':null}],
+ ['(?:目前|也|都|並)*'+ZNEG+ZNO2+'('+ZL({...ZITEM,...ZSYM})+')(?:的)?(?:情形|情況|問題|症狀|現象|過)?',m => zno(zlist(m[1],{...ZITEM,...ZSYM})),1],
+ [ZNEG+'(?:很)?明顯的?('+ZL({...ZITEM,...ZSYM})+')',m => zno(zlist(m[1],{...ZITEM,...ZSYM}).map((x,i) => x&&(i?'':'obvious ')+x)),1],
+ ['('+ZPL+')(?:也|都|目前)*(?:不會|沒有|不|沒)('+ZL(ZSYM)+')',m => {const p = zparts(m[1]),a = zlist(m[2],ZSYM);return p&&zno(a.map(x => x&&p+' '+x))},1],
+ [ZNEG+ZNO2+'('+ZPL+')('+ZS+')',m => {const p = zparts(m[1]),a = zsyms(m[2]);return p&&a&&zno(a.map((x,i) => (i?'':p+' ')+x))},1],
+ ['大小便(?:都|也)?(?:正常|沒問題|沒有問題|沒有異常|無異常)',() => 'no bowel/bladder dysfunction',1],['走路(?:都|也)?(?:正常|沒問題|沒有問題|很穩)',() => 'no gait disturbance',1],
+ ['(?:有|會|還有|合併|伴隨)*('+ZL(ZITEM)+')(?:的)?(?:情形|情況|問題|症狀|現象)?',m => {const a = zlist(m[1],ZITEM);return a.includes(undefined)||/^(聲音|癌症)$/.test(m[1])&&!/^有/.test(m[0])?null:a.join(', ')}],
+ ['(?:有|過去有|以前有|本身有|病史:?|過去病史:?)*('+ZL(ZDIS)+')(?:病史|的病史)?',m => {const a = zlist(m[1],ZDIS);return a.includes(undefined)?null:'history of '+a.join(', ')}],
+ ['(?:有)?('+zalt(ZDIS)+')(?:病史)?(?:已經|有)?('+ZDUR+')了?',m => {const d = zdur(m[2]);return d&&'history of '+ZDIS[m[1]]+' for '+d}],
+ [ZNEG+ZNO2+'('+ZL(ZDIS)+')(?:病史|的病史)?',m => zno(zlist(m[1],ZDIS)),1],['(?:沒有|無)(?:慢性病|過去病史|特殊病史|其他病史|其他疾病)',() => 'no significant past medical history',1],
+ ['(?:沒有|無|否認)(?:已知)?(?:的)?(?:藥物|食物)?過敏(?:史)?',m => /食物/.test(m[0])?'no known food allergy':'NKDA',1],['對?(盤尼西林|NSAID|阿斯匹靈|止痛藥)(?:會)?過敏',m => 'allergy to '+{盤尼西林:'penicillin',NSAID:'NSAID',阿斯匹靈:'aspirin',止痛藥:'pain medication'}[m[1]]],
+ ['(?:有在|有|目前|正在|長期|平常)*(?:吃|服用|使用)('+ZL(ZMED)+')',m => {const a = zlist(m[1],ZMED);return a.includes(undefined)?null:(/長期/.test(m[0])?'long-term use of ':'taking ')+zj(a)}],['(?:沒有|沒|無)(?:在)?(?:吃|服用|使用)('+ZL(ZMED)+')',m => zno(zlist(m[1],ZMED)),1],
+ ['(?:之前|以前|曾經?|有|已經|在外院)*(?:做過|打過|看過|吃過|開過|照過|接受過|做了|打了)('+zalt(ZTX)+')\\s*(?:('+ZNUM+')\\s*次)?',m => {const n = m[2]&&znum(m[2]);return n===null?null:'previous '+ZTX[m[1]]+(n?' x '+n:'')}],['(?:沒有|沒|未)(?:做過|打過|看過|開過|照過|接受過)('+zalt(ZTX)+')',m => 'no previous '+ZTX[m[1]],1],
+ ['(?:有|稍微|比較|已經|症狀)*(?:改善|好轉|進步|好一點了?|好多了|比較好了?)(?:很多|一些|一點)?',m => /很多|好多/.test(m[0])?'much improved':/一些|一點|稍微/.test(m[0])?'slightly improved':'improved'],['(?:都|症狀)*(?:沒有|沒)(?:什麼|明顯)?(?:改善|好轉|進步)',() => 'no improvement',1],['(?:跟上次|和上次|症狀)?(?:差不多|沒有變化|沒變化)',() => 'no change'],
+ ['(?:症狀)?(?:越來越|愈來愈)(?:痛|嚴重|厲害|糟)',() => 'progressive worsening'],['(?:慢慢|漸漸|逐漸)(?:開始|出現|發生|痛起來)(?:的)?',() => 'insidious onset'],['突然(?:開始|發生|發作|痛起來)(?:的)?',() => 'acute onset'],['時好時壞|反反覆覆',() => 'on and off'],
+ ['(右|左)?(?:手)?(?:抬|舉)不(?:起來|高|上去)',m => 'limited '+(m[1]?ZSIDE[m[1]]+' ':'')+'arm elevation'],['蹲不下去?',() => 'difficulty squatting'],['(膝蓋|手肘)?(?:伸|打)不直',m => 'unable to fully extend'+(m[1]?' the '+ZPART[m[1]]:'')],['(?:踩|走路)?不能踩地|無法踩地|不能負重|無法負重',() => 'unable to bear weight'],['(?:走路)(?:會)?(?:不穩|晃)',() => 'unsteady gait'],
+ ['慣用(右|左)手|(右|左)手慣用|(右|左)撇子',m => ZSIDE[m[1]||m[2]||m[3]]+' hand dominant'],
+].map(([s,f,n]) => ({r:new RegExp('^(?:'+s+')','i'),f,n}));
+const ZBUT = /^(但是|但|不過|可是|只是|而且|並且|然後|另外|也有|目前|現在|還有)/;
+// 整小句拆成幾個認得的單位；否認後面緊接「會、有、就、痛…」時範圍不清楚，不轉
+function zclause(c) {
+ const memo = new Map(),go = (i,neg) => {if (i>=c.length) return [];const k = i+'|'+neg;if (memo.has(k)) return memo.get(k);memo.set(k,null);let best = null,s = c.slice(i);const sp = /^\s+/.exec(s);if (sp) return go(i+sp[0].length,neg);
+  const b = ZBUT.exec(s);if (b&&i+b[0].length<c.length) {const q = go(i+b[0].length,false);if (q) best = q}
+  if (neg&&!/^(也|還)?(都)?(沒有|無|不會)/.test(s)&&/^(會|有|就|也|還|卻|都|痛|麻|痠|酸|腫|無力|沒力)/.test(s)) {memo.set(k,best);return best}
+  for (const R of ZR) {const m = R.r.exec(s);if (!m||!m[0]) continue;const e = R.f(m);if (!e) continue;const q = go(i+m[0].length,!!R.n);if (q&&(!best||q.length+1<best.length)) best = [e,...q]}
+  memo.set(k,best);return best};
+ const q = go(0,false);return q&&q.length>1&&q.some(x => /^for /.test(x))?null:q}
+const ZLAB = {嚴重度:1,目前幾分:1,病程:1,加重因素:1,緩解因素:1,藥物過敏:1,過去病史:1,夜間痛:1,放射:1,怎麼發生:1};
+function zlabel(k,v) {
+ const yes = /^(有|會|是|\+|\(\+\))$/.test(v),no = /^(無|沒有|沒|不會|否|否認|-|\(-\))$/.test(v);
+ if (k==='夜間痛'||k==='放射') return yes?{夜間痛:'night pain',放射:'radiating pain'}[k]:no?{夜間痛:'no night pain',放射:'no radiation'}[k]:null;
+ if (k==='藥物過敏') return no?'NKDA':null;if (k==='過去病史') return no?'no significant past medical history':(zclause(v)||[]).join(', ')||null;
+ if (k==='加重因素'||k==='緩解因素') {const o = k==='加重因素'?ZTRIG:ZREL,a = v.split(/[、,和跟]/).map(x => o[x.trim()]);return a.includes(undefined)?null:(k==='加重因素'?'worse with ':'better with ')+zj(a)}
+ if (/^\d+(\s*-\s*\d+)?$/.test(v)&&/幾分|嚴重度/.test(k)) return zclause('VAS '+v)[0];const q = zclause(v);return q&&q.join(', ')}
+// 左右、數字、症狀有無都要和原文一致
+const zside = s0 => {const s = s0.replace(/左右/g,'');return [(s.match(/右|\bright\b|\bR\b/gi)||[]).length>0,(s.match(/左|\bleft\b|\bL\b/gi)||[]).length>0].join()};
+const zsame = (z,e) => {const a = sense(z).h,b = sense(e).h;for (const k in b) if (b[k]&&a[k]&&b[k]!==a[k]) return false;return zside(z)===zside(e)};
+const ZNO = /^(no|unable to)\b|\b(denies|without)\b|\(-\)/i;
+let zlast = null;
+function zhEn(raw) {
+ if (zlast&&zlast.raw===raw) return zlast;const cjk = /[\u3400-\u9fff]/,left = [],lines = [],B = {...ZITEM,...ZSYM,...ZDIS},LI = new RegExp('^('+ZL(B)+')$');let n = 0;
+ if (!cjk.test(raw)) return {raw,en:raw,left,n};
+ for (const line of FW(raw).split(/[\n。]+/)) {
+  const L = /^\s*([\u3400-\u9fff、A-Z0-9 ]{1,12}?)\s*:\s*(.*)$/.exec(line);
+  if (L&&cjk.test(L[1])&&!/^(主訴|現況|病史|過去病史)$/.test(L[1])) {const v = L[2].trim();if (!v) continue;let e = ZLAB[L[1]]?zlabel(L[1],v):null;const w = B[L[1]]||ZITEM[L[1]];
+   if (!e&&w) e = /^(有|會|是|\+|\(\+\))$/.test(v)?w:/^(無|沒有|沒|不會|否|否認|-|\(-\))$/.test(v)?'no '+w:null;
+   if (e&&zsame(line,e)) {lines.push(e);n++} else left.push(line.trim());continue}
+  const o = [];let ch = null;                                  // ch：否認或「沒有」起頭、還可能往下列舉的一串
+  const push = (e,s) => {if (o.length) o.push(s===';'?'; ':ZNO.test(o[o.length-1].split(', ').pop())&&!ZNO.test(e)&&s!=='en'?'. ':', ');o.push(e)};
+  const back = c => {const had = ch.raw.length;o.length = ch.at;n -= ch.n;left.push(ch.raw.concat(c).join('，'));ch = had&&ch.strong?{at:o.length,n:0,raw:[],strong:0,off:1}:null};
+  let sep = '',pe = false;
+  for (const m of line.matchAll(/([^,;]*)([,;]|$)/g)) {const c = m[1].trim(),sp = sep;sep = m[2];if (!c) continue;
+   if (!cjk.test(c)) {if (ch&&!ch.off&&!/\b(no|denies|without)\b|\([+-]\)|\d/i.test(c)) {back(c);continue}push(c,sp===';'?';':pe?'en':'');pe = true;ch = null;continue}
+   pe = false;
+   const it = LI.exec(c);
+   if (ch&&!ch.off&&it) {const e = ch.strong&&zno(zlist(it[1],B));if (e) {push(e);ch.raw.push(c);ch.n++;n++}else back(c);continue}
+   const q = zclause(c),pos = q&&q.filter(x => !ZNO.test(x)),e = q&&pos.concat(q.filter(x => ZNO.test(x))).join(', ');
+   if (q&&zsame(c,e)) {const at = o.length;push(e,sp);n++;ch = ZNO.test(q[q.length-1])&&!pos.length&&/^(目前|也|都|並)*(否認|沒有|沒|無)/.test(c)?{at,n:1,raw:[c],strong:/^否認/.test(c)}:null;continue}
+   if (ch&&ch.strong&&!/有|會/.test(c)) {back(c);continue}
+   ch = null;left.push(c)}
+  if (o.length) lines.push(o.join(''))}
+ let en = lines.join('. ');for (let i = 0;i<6;i++) en = en.replace(/\b(worse|better) with ([^,.;]+), \1 with /g,'$1 with $2 and ');
+ // 整段再核對一次，對不起來就全部保留原文
+ if (n&&!zsame(raw,en+'\n'+left.join('。'))) return zlast = {raw,en:'',left:[raw.trim()],n:0,amb:1};
+ return zlast = {raw,en,left,n}}
+// S 用這個：中文先轉英文再排段落；t = 沒轉的原文，接在後面
+function paraZ(t) {const z = zhEn(t);if (!z.n) return paraS(t);const P = paraS(z.en),k = z.left.join('。').replace(/[。；;，,\s]+$/,'');return k?{...P,t:k+'。'}:P}
+
 // 超音波導引注射：目標、針的建議、dextrose 泡法。要改建議或加目標就改這裡，改完 node build.js
 // 目標格式：'中文|輸出英文|筆記章節|來源:針號:長度:備註;來源:...'
 //   針號 22-25 = 範圍，25/27 = 只有這兩種；長度沒寫單位 = 吋，2-3.5 = 範圍；沒寫就留空
@@ -74982,6 +75154,30 @@ const RECIPE = [
  {n:'手指小關節 10%',dex:10,lido:.075,vol:10,ds:50,t:'DIP、PIP、拇指 CMC，每處 0.5 mL，27G；每 2 個月。總量是我設的',s:'Reeves & Hassanein 2000。'+RCP_SRC},
  {n:'神經解套 D5W',dex:5,lido:0,vol:10,ds:5,t:'直接抽 D5W，不用泡。腕隧道的研究用 5 mL 或 10 mL；作者的筆記一般寫 5–10 mL',s:'作者的 MSK-UE 與注射筆記'},
 ];
+
+// 看診畫面用的英文按鈕字。只縮按鈕，寫進病歷的仍是完整英文
+const SHORT = {
+ 'after sprain / strain':'sprain / strain','insidious onset':'insidious','acute onset':'acute','after trauma':'trauma','after a fall':'fall','related to overuse':'overuse','postoperative':'post-op','electric-shock like':'electric',
+ 'progressive neurologic deficit':'progressive deficit','anticoagulant / antiplatelet use':'anticoag / antiplt','pacemaker / implanted electronic device':'pacemaker','unexplained BW loss':'BW loss','acupuncture / manual therapy':'acup / manual',
+ 'full and pain-free':'full, painless','active ROM limited':'AROM limited','active and passive ROM limited':'AROM+PROM limited','capsular pattern (ER > ABD > IR)':'capsular','capsular pattern (IR most limited)':'capsular','limited in one direction':'one direction','limited, non-capsular pattern':'non-capsular',
+ 'shortwave diathermy':'SWD','therapeutic ultrasound':'US therapy','laser therapy':'laser','therapeutic exercise':'ther. ex.','manual therapy':'manual','occupational therapy':'OT','speech therapy':'ST',
+ 'corticosteroid injection':'steroid inj.','PRP injection':'PRP','dextrose prolotherapy':'prolotherapy','hyaluronic acid injection':'HA','ultrasound-guided nerve hydrodissection':'hydrodissection','trigger point injection':'TrP inj.','botulinum toxin injection':'BTX','joint aspiration':'aspiration',
+ 'short-course oral steroid':'oral steroid','gastroprotective agent':'GI protect','continue current medication':'continue meds',
+ 'prolonged sitting / computer work':'sitting / computer','hand clumsiness (buttons / chopsticks)':'hand clumsiness','bowel / bladder dysfunction':'bowel / bladder','intrinsic hand muscle atrophy':'intrinsic atrophy','cervical paraspinal muscles':'paraspinals','lumbar paraspinal muscles':'paraspinals',
+ 'deep neck flexor training':'deep neck flexor','scalene and pectoralis minor stretching':'scalene / pec minor','upper trapezius stretching':'upper trap stretch','avoid prolonged neck flexion':'avoid neck flexion',
+ 'lying on the affected side':'lying on side','scapular downward rotation':'scap. down. rot.','rotator cuff strengthening':'RC strengthening','scapular stabilization exercise':'scap. stabilization','pendulum and wall-climbing exercise':'pendulum / wall climb','avoid overhead activity':'avoid overhead','avoid lying on the affected side':'avoid lying on side',
+ 'to 4th and 5th digits':'to 4th-5th digits','numbness over 4th and 5th digits':'numb 4th-5th digits','abnormal carrying angle':'carrying angle','wrist extensor stretching':'extensor stretch','wrist flexor stretching':'flexor stretch','eccentric strengthening':'eccentric','deep friction massage':'friction massage','avoid lifting with palm down':'avoid palm-down lift','avoid prolonged elbow flexion':'avoid elbow flexion',
+ 'relieved by shaking hand (flick sign)':'flick sign','1st dorsal compartment':'1st compartment','tendon gliding exercise':'tendon gliding','nerve gliding exercise':'nerve gliding','wrist stabilization exercise':'wrist stabilization','avoid repetitive gripping':'avoid gripping',
+ 'neurogenic claudication':'neuro. claudication','morning stiffness > 30 min':'AM stiff > 30 min','morning stiffness < 30 min':'AM stiff < 30 min','decreased lumbar lordosis':'less lordosis','spinous process (knocking pain)':'knocking pain','core stabilization exercise':'core','McKenzie extension exercise':'McKenzie','Williams flexion exercise':'Williams','hamstring and piriformis stretching':'hams / piriformis','avoid prolonged sitting':'avoid sitting','proper lifting technique':'lifting technique','return immediately if weakness or bowel / bladder dysfunction':'red-flag return',
+ 'sitting on hard surface':'hard seat','putting on shoes / socks':'shoes / socks','lateral thigh numbness':'lat. thigh numb','leg length discrepancy':'LLD','gluteus medius strengthening':'glut. med.','hip flexor stretching':'hip flexor stretch',
+ 'anterior / peripatellar':'peripatellar','quadriceps strengthening':'quads','proprioceptive training':'proprioception','avoid deep squatting and kneeling':'avoid squat / kneel',
+ 'first step in the morning':'first step AM','posterior tip of lateral malleolus':'post. lat. malleolus','medial calcaneal tubercle':'med. calc. tubercle','posterior tibial tendon':'PTT','plantar fascia stretching':'plantar stretch','foot intrinsic strengthening':'foot intrinsics','balance and proprioceptive training':'balance / proprio.','avoid walking barefoot':'avoid barefoot','PEACE & LOVE for acute injury':'PEACE & LOVE',
+ 's/p hemorrhagic stroke':'s/p ICH / hemorrhagic','s/p traumatic brain injury':'s/p TBI','peripheral neuropathy':'neuropathy','hemiplegic shoulder pain':'hemi. shoulder pain','spasticity interfering with function':'spasticity','neuromuscular facilitation':'facilitation','sitting and standing balance training':'balance','upper limb functional training':'UL function','speech and language therapy':'SLP','positioning and passive ROM exercise':'positioning / PROM','BP and glucose control':'BP / glucose',
+ 'delayed motor milestones':'motor delay','poor social interaction':'poor social','poor fine motor skills':'poor fine motor','asymmetric head shape':'head asymmetry','family history of developmental delay':'FHx delay','abnormal hearing screening':'hearing screen abn.','developmental regression':'regression','pediatric PT evaluation and training':'PT','pediatric OT evaluation and training':'OT','ST evaluation and training':'ST','refer to joint developmental evaluation center':'refer joint eval.'};
+const PREN = {'五十肩':'Frozen shoulder','旋轉肌／夾擠':'RC / impingement','頸神經根':'C-radiculopathy','下背痛':'LBP','腰椎神經根':'L-radiculopathy','膝退化':'Knee OA','網球肘':'Tennis elbow','媽媽手':'de Quervain','腕隧道':'CTS','足底筋膜炎':'Plantar fasciitis','踝扭傷':'Ankle sprain','中風複診':'Stroke f/u'};
+const PVEN = {self:'self',peer:'same dept',out:'other dept / hospital',agree:'agree',unsure:'recheck',revise:'revise Dx',1:'prior steroid inj.'};
+// 診斷只去掉和分頁重複的部位名：Shoulder bursitis → Bursitis
+const dxShort = (d, R) => {const p = R.zh && d.r === R.id ? {shoulder:'Shoulder ',knee:'Knee ',hip:'Hip ',elbow:'Elbow ',wrist:'Wrist ',ankle:'Ankle '}[R.id] : '';return p && d.en.startsWith(p) ? d.en.charAt(p.length).toUpperCase() + d.en.slice(p.length + 1) : d.en.replace(', subsequent care', ', f/u').replace(' following cerebral infarction', ' after infarct')};
 
 const DXSRC=[
 ["頸痛","Cervicalgia","neck pain","M54.2","neck"],
@@ -75221,7 +75417,7 @@ const newReg=()=>({side:'',dur:'',unit:'months',vas:'',m:{},test:{},rom:{},mmt:{
 const newMix=()=>({ds:50,dex:25,ls:1,lido:.5,vol:10,dil:'NS',rc:0}),noMix=()=>({ds:50,dex:'',ls:1,lido:'',vol:'',dil:'NS',rc:-1});
 const fresh=()=>({visit:'new',cur:'shoulder',reg:{},m:{},f:{},dx:[],inj:[],img:[],mix:newMix(),free:{},lock:{},pv:{}});
 let st=fresh(),undo=null;
-let cfg={dot:true,full:false,head:true,para:'short'},tpl=[];
+let cfg={dot:true,full:false,head:true,para:'short',cl:false},tpl=[];
 try{cfg=Object.assign(cfg,JSON.parse(localStorage.getItem('soap.cfg')||'{}'));if(cfg.para===true)cfg.para='short';if(cfg.para===false)cfg.para='raw';tpl=JSON.parse(localStorage.getItem('soap.tpl')||'[]')}catch(e){}
 const save=()=>{try{localStorage.setItem('soap.cfg',JSON.stringify(cfg));localStorage.setItem('soap.tpl',JSON.stringify(tpl));return true}catch(e){return false}};
 const reg=(id=st.cur)=>st.reg[id]||(st.reg[id]=newReg());
@@ -75231,10 +75427,15 @@ const EXCL=new Set(['no radiation','none','full and pain-free']);
 const sides=r=>r.side==='B'?['R','L']:['X'];
 const SW={R:'Right',L:'Left',B:'Bilateral'};
 // ---------- form rendering
-const chip=(g,s,tri)=>{const [zh,en]=s.split('|'),v=bag(g)[en]||'';return `<button class="c ${tri?({'+':'p','-':'n'}[v]||''):v?'on':''}" data-g="${g}" data-k="${E(en)}" data-tri="${tri?1:''}" title="${E(en)}" aria-pressed="${!!v}">${E(zh)}</button>`};
+// 看診畫面：按鈕顯示英文，中文放在 data-zh，滑鼠停留才出現。診斷一律不放 data-zh
+const CJK=/[\u3400-\u9fff]/;
+const lb=(zh,en)=>E(cfg.cl?SHORT[en]||en:zh);
+const tp=(zh,en)=>cfg.cl?(CJK.test(zh)?` data-zh="${E(zh)}"`:'')+(SHORT[en]?` data-en="${E(en)}"`:''):` title="${E(en)}"`;
+const SDB=(z='雙側')=>[['R',cfg.cl?'R':'右'],['L',cfg.cl?'L':'左'],['B',cfg.cl?'Bil':z]];
+const chip=(g,s,tri)=>{const [zh,en]=s.split('|'),v=bag(g)[en]||'';return `<button class="c ${tri?({'+':'p','-':'n'}[v]||''):v?'on':''}" data-g="${g}" data-k="${E(en)}" data-tri="${tri?1:''}"${tp(zh,en)} aria-pressed="${!!v}">${lb(zh,en)}</button>`};
 const row=(t,h,extra='')=>`<div class="row"><b>${t}${extra}</b><div class="chips">${h}</div></div>`;
 const chips=(t,g,list,tri,extra)=>list&&list.length?row(t,list.map(s=>chip(g,s,tri)).join(''),extra):'';
-const lk=(id,t)=>`<button class="lk" data-act="${id}">${t}</button>`;
+const lk=(id,t)=>cfg.cl&&id.startsWith('g:')?`<button class="ask" data-act="${id}" aria-label="${t}">?</button>`:`<button class="lk" data-act="${id}">${t}</button>`;
 const free=(k,p='')=>row('補充',`<input type="text" class="wide" id="free${k}" data-free="${k}" autocomplete="off" placeholder="${p}" value="${E(st.free[k]||'')}">`);
 const fld=(k,ph,w)=>`<input type="text" id="f-${k}" data-f="${k}" autocomplete="off" placeholder="${ph}" value="${E(st.f[k]||'')}" style="width:${w}px">`;
 const howOf=n=>HOW[st.cur+':'+n]||HOW[n]||['','',''],noted=n=>NOTED.has(st.cur+':'+n)||NOTED.has(n);
@@ -75246,11 +75447,11 @@ function draw(){
  const R=RG[st.cur],r=reg(),C=COMMON;drawTabs();
  const freeK=R.kind==='free';if(st.visit==='renew')return drawRenew(R,r);
  $('fS').innerHTML=
-  row('先打 S',`<textarea id="freeS" data-free="S" class="wide" rows="3" placeholder="想到什麼先打，中英文都可以。例：R shoulder pain x 3 mo, worse w/ overhead activity, night pain (+), no trauma">${E(st.free.S||'')}</textarea><div id="gap"></div>`)
+  row(cfg.cl?'主訴紀錄<button id="cnt" aria-label="建議先問的項目" hidden></button>':'先打 S',`<textarea id="freeS" data-free="S" class="wide" rows="3" placeholder="${cfg.cl?'':'想到什麼先打，中英文都可以。例：R shoulder pain x 3 mo, worse w/ overhead activity, night pain (+), no trauma'}">${E(st.free.S||'')}</textarea><div id="zhn"></div><div id="gap"></div>`)
   +(st.visit==='fu'?pvRow()+row('複診變化',C.course.map(s=>chip('course',s)).join('')+`約 ${fld('pct','%',64)} %，已做復健 ${fld('done','次數',80)} 次`)+chips('新症狀','newsx',C.newsx,1,lk('newneg','其餘皆否認')):'')
-  +row(freeK?'患側':'側別',`<span class="chips seg">${[['R','右'],['L','左'],['B','雙側']].map(([k,z])=>`<button class="c ${r.side===k?'on':''}" data-side="${k}" aria-pressed="${r.side===k}">${z}</button>`).join('')}</span>`)
+  +row(freeK?'患側':'側別',`<span class="chips seg">${SDB().map(([k,z])=>`<button class="c ${r.side===k?'on':''}" data-side="${k}" aria-pressed="${r.side===k}">${z}</button>`).join('')}</span>`)
   +chips('主訴','complaint',R.complaint)
-  +row('多久',`<input type="number" id="dur" min="0" step="any" value="${E(r.dur)}" aria-label="病程數字"><span class="chips seg">${[['days','天'],['weeks','週'],['months','月'],['years','年']].map(([k,z])=>`<button class="c ${r.unit===k?'on':''}" data-unit="${k}">${z}</button>`).join('')}</span>`)
+  +row('多久',`<input type="number" id="dur" min="0" step="any" value="${E(r.dur)}" aria-label="病程數字"><span class="chips seg">${[['days','天','d'],['weeks','週','wk'],['months','月','mo'],['years','年','yr']].map(([k,y,e])=>[k,cfg.cl?e:y]).map(([k,z])=>`<button class="c ${r.unit===k?'on':''}" data-unit="${k}">${z}</button>`).join('')}</span>`)
   +(freeK?'':chips('發生','onset',C.onset)+chips('性質','char',C.char)
   +row('VAS',`<span class="chips seg">${[...Array(11).keys()].map(i=>`<button class="c ${r.vas===String(i)?'on':''}" data-vas="${i}">${i}</button>`).join('')}</span>`)
   +chips('位置','loc',R.loc)+chips('放射','rad',R.rad)+chips('加重','agg',R.agg)+chips('緩解','rel',C.rel))
@@ -75262,24 +75463,24 @@ function draw(){
  const rom=(R.rom||[]).map(s=>{const [n,ref,ns]=s.split('|');return `<div class="meas"><span>${n} <small>${ref}</small></span><span class="in">${(ns?['X']:sides(r)).map(d=>`${SL[d]}${num('rom',n+'~'+d+'~A','主',n+' active '+SL[d])}${num('rom',n+'~'+d+'~P','被',n+' passive '+SL[d])}`).join('')}</span></div>`}).join('');
  const opt=(o,k,L,l)=>`<select data-num="${o}" data-k="${E(k)}" aria-label="${E(l)}"><option value="">–</option>${L.map(x=>`<option ${((r[o]||{})[k])===x?'selected':''}>${x}</option>`).join('')}</select>`;
  const grade=(o,list,L)=>(list||[]).map(n=>`<div class="meas"><span>${n}</span><span class="in">${sides(r).map(d=>SL[d]+opt(o,n+'~'+d,L,n+' '+SL[d])).join('')}</span></div>`).join('');
- const ask=n=>`<button class="how" data-how="${E(n)}" title="${E(howOf(n)[0])}" aria-label="${E(n)} 怎麼做">?</button>`,gh=k=>`<button class="ask" data-gh="${E(k)}" aria-label="${E(k)} 說明">?</button>`;
+ const ask=n=>`<button class="how" data-how="${E(n)}"${cfg.cl?'':` title="${E(howOf(n)[0])}"`} aria-label="${E(n)} 怎麼做">?</button>`,gh=k=>`<button class="ask" data-gh="${E(k)}" aria-label="${E(k)} 說明">?</button>`;
  const tests=(R.tests||[]).map(s=>{const [n,h,ns]=s.split('|'),ds=ns?['X']:sides(r),cl=d=>({'+':'p','-':'n'}[r.test[n+'~'+d]]||'');
-  return ds.length>1?`<span class="t2" data-tn="${E(n)}"><span>${E(n)}<small>${E(h)}</small></span>${ds.map(d=>`<button class="c ${cl(d)}" data-test="${E(n)}~${d}">${d}</button>`).join('')}${ask(n)}</span>`:`<span class="tw" data-tn="${E(n)}"><button class="c ${cl('X')}" data-test="${E(n)}~X">${E(n)}<small>${E(h)}</small></button>${ask(n)}</span>`}).join('');
+  return ds.length>1?`<span class="t2" data-tn="${E(n)}"${cfg.cl&&CJK.test(h)?` data-zh="${E(h)}"`:''}><span>${E(n)}<small>${E(h)}</small></span>${ds.map(d=>`<button class="c ${cl(d)}" data-test="${E(n)}~${d}">${d}</button>`).join('')}${ask(n)}</span>`:`<span class="tw" data-tn="${E(n)}"${cfg.cl&&CJK.test(h)?` data-zh="${E(h)}"`:''}><button class="c ${cl('X')}" data-test="${E(n)}~X">${E(n)}<small>${E(h)}</small></button>${ask(n)}</span>`}).join('');
  $('fO').innerHTML=(R.sel?row('功能／分級',R.sel.map(([n,o])=>`<div class="sel"><span>${n} ${gradeOf(n)?gh(n):''}</span><span class="chips seg">${o.split('|').map(x=>`<button class="c ${r.sel[n]===x?'on':''}" data-sel="${E(n)}" data-v="${E(x)}">${E(x)}</button>`).join('')}</span></div>`).join('')):'')
   +(R.extra?row('量測',R.extra.map(s=>{const [z,n,u]=s.split('|');return `<div class="meas"><span>${z}</span><span class="in">${num('ex',n+'~'+u,'',z)} ${u}</span></div>`}).join('')):'')
   +chips('視診','insp',R.insp,1)+chips('壓痛','tender',R.tender)
   +(R.rom?chips('ROM','romq',C.romq.concat(R.romq||[]))+`<details ${Object.values(r.rom).some(Boolean)?'open':''}><summary>輸入 ROM 角度（主動／被動，灰字為參考值）</summary>${lk('g:rom','怎麼量')}<div class="grid">${rom}</div></details>`:'')
   +row('特殊檢查',`<div id="sugl"></div>${tests}`,lk('guide','逐項帶做')+lk('testneg','其餘設為陰性'))
-  +`<details ${Object.values(r.mmt).concat(Object.values(r.dtr)).some(Boolean)||Object.keys(r.m.derm||{}).length?'open':''}><summary>肌力、反射、感覺</summary>${lk('mmt5','肌力其餘 5 分')}　${lk('g:mmt','肌力分級')}　${lk('g:dtr','反射')}　${lk('g:derm','感覺怎麼測')}<div class="grid">${grade('mmt',R.mmt,['5','4+','4','4-','3','2','1','0'])}</div>${R.dtr&&R.dtr.length?`<p class="hint">DTR</p><div class="grid">${grade('dtr',R.dtr,['++','+','+/-','-','+++','++++'])}</div>`:''}${row('感覺減退',chip('derm','正常|intact')+(R.derm||[]).map(s=>chip('derm',s+'|'+s)).join(''))}</details>`
+  +`<details ${Object.values(r.mmt).concat(Object.values(r.dtr)).some(Boolean)||Object.keys(r.m.derm||{}).length?'open':''}><summary>肌力、反射、感覺</summary>${lk('mmt5','肌力其餘 5 分')}　${lk('g:mmt','肌力分級')}　${lk('g:dtr','反射')}　${lk('g:derm','感覺怎麼測')}<div class="grid">${grade('mmt',R.mmt,['5','4+','4','4-','3','2','1','0'])}</div>${R.dtr&&R.dtr.length?`<p class="hint k">DTR</p><div class="grid">${grade('dtr',R.dtr,['++','+','+/-','-','+++','++++'])}</div>`:''}${row('感覺減退',chip('derm','正常|intact')+(R.derm||[]).map(s=>chip('derm',s+'|'+s)).join(''))}</details>`
   +row('影像報告','<div id="imgs" style="width:100%"></div>')
   +free('O','其他檢查');
  $('fP').innerHTML=chips('儀器／治療','pt',C.pt)+row('復健次數',`${fld('sess','6',64)} 次，頻率 ${fld('freq','2-3 times/week',150)}`)
   +chips('運動處方','ex',R.ex)+chips('注射／處置','proc',C.proc)+row('超音波導引注射','<div id="injs" style="width:100%"></div>',lk('mix','dextrose 泡法'))+chips('藥物','med',C.med)+chips('輔具','dev',C.dev)+chips('安排檢查','img',C.img)+chips('衛教','edu',R.edu)
-  +row('回診',`<span class="chips seg">${['1','2','4','8','12'].map(w=>`<button class="c ${st.f.fu===w?'on':''}" data-fu="${w}">${w} 週</button>`).join('')}<button class="c ${st.f.fu==='prn'?'on':''}" data-fu="prn">PRN</button></span>`)+free('P');
+  +row('回診',`<span class="chips seg">${['1','2','4','8','12'].map(w=>`<button class="c ${st.f.fu===w?'on':''}" data-fu="${w}">${w}${cfg.cl?' wk':' 週'}</button>`).join('')}<button class="c ${st.f.fu==='prn'?'on':''}" data-fu="prn">PRN</button></span>`)+free('P');
  $('freeA').value=st.free.A||'';
  drawDx();drawInj();drawImg();out();if(Q.length&&!$('how').hidden)card()}
 // ---------- 接續前次：誰看的、哪天、同不同意原診斷。不帶入前次的檢查結果
-const pvSeg=(k,L)=>`<span class="chips seg">${L.map(([v,z])=>`<button class="c ${(st.pv||{})[k]===v?'on':''}" data-pv="${k}" data-v="${v}" aria-pressed="${(st.pv||{})[k]===v}">${z}</button>`).join('')}</span>`;
+const pvSeg=(k,L)=>`<span class="chips seg">${L.map(([v,z])=>`<button class="c ${(st.pv||{})[k]===v?'on':''}" data-pv="${k}" data-v="${v}" aria-pressed="${(st.pv||{})[k]===v}"${cfg.cl?` data-zh="${z}"`:''}>${cfg.cl?PVEN[v]:z}</button>`).join('')}</span>`;
 const pvIn=(k,ph,w,type='text')=>`<input type="${type}" data-pi="${k}" autocomplete="off" placeholder="${ph}" aria-label="${ph}" value="${E((st.pv||{})[k]||'')}" style="width:${w}px">`;
 const pvOn=()=>{const w=(st.pv||{}).w;return st.visit!=='new'&&(w==='peer'||w==='out')};
 function pvRow(){const v=st.pv||{},o=pvOn();
@@ -75299,16 +75500,16 @@ const sterNow=()=>st.inj.some(e=>e.drug==='corticosteroid + local anesthetic')||
 const CONTRA=new Set(['pacemaker / implanted electronic device','metal implant','pregnancy','cancer']);
 function drawRenew(R,r){const C=COMMON;
  $('fS').innerHTML='<p class="hint">療程做完、要開新的復健單時用。醫師仍需親自看過病人。同一療程還沒做完，不用另外寫。</p>'
-  +row(R.kind==='free'?'患側':'側別',`<span class="chips seg">${[['R','右'],['L','左'],['B','雙側']].map(([k,z])=>`<button class="c ${r.side===k?'on':''}" data-side="${k}" aria-pressed="${r.side===k}">${z}</button>`).join('')}</span>`)
+  +row(R.kind==='free'?'患側':'側別',`<span class="chips seg">${SDB().map(([k,z])=>`<button class="c ${r.side===k?'on':''}" data-side="${k}" aria-pressed="${r.side===k}">${z}</button>`).join('')}</span>`)
   +chips('主訴','complaint',R.complaint)
   +pvRow()+row('和上次比',C.course.map(s=>chip('course',s)).join('')+`約 ${fld('pct','%',64)} %，已做復健 ${fld('done','次數',80)} 次`)
   +row('目前 VAS',`<span class="chips seg">${[...Array(11).keys()].map(i=>`<button class="c ${r.vas===String(i)?'on':''}" data-vas="${i}">${i}</button>`).join('')}</span>`)
   +chips('新症狀','newsx',C.newsx,1,lk('newneg','其餘皆否認'))
   +chips('治療禁忌','pmh',C.pmh.filter(s=>CONTRA.has(s.split('|')[1])))
-  +row('補充',`<textarea id="freeS" data-free="S" class="wide" rows="2" style="min-height:62px" placeholder="其他想補的，沒有就留空">${E(st.free.S||'')}</textarea>`);
+  +row('補充',`<textarea id="freeS" data-free="S" class="wide" rows="2" style="min-height:62px" placeholder="其他想補的，沒有就留空">${E(st.free.S||'')}</textarea><div id="zhn"></div>`);
  $('fO').innerHTML='<p class="hint">只寫今天真的有看的。沒檢查就留空。</p>'+(R.rom?chips('ROM','romq',C.romq.concat(R.romq||[])):'')+chips('壓痛','tender',R.tender)+free('O','今天看到或檢查到的');
  $('fP').innerHTML=chips('儀器／治療','pt',C.pt)+row('復健次數',`${fld('sess','6',64)} 次，頻率 ${fld('freq','2-3 times/week',150)}`)+chips('運動處方','ex',R.ex)
-  +row('回診',`<span class="chips seg">${[['course','療程做完']].concat(['2','4','8','12'].map(w=>[w,w+' 週']),[['prn','PRN']]).map(([w,z])=>`<button class="c ${st.f.fu===w?'on':''}" data-fu="${w}">${z}</button>`).join('')}</span>`)+free('P');
+  +row('回診',`<span class="chips seg">${[['course',cfg.cl?'after course':'療程做完']].concat(['2','4','8','12'].map(w=>[w,w+(cfg.cl?' wk':' 週')]),[['prn','PRN']]).map(([w,z])=>`<button class="c ${st.f.fu===w?'on':''}" data-fu="${w}">${z}</button>`).join('')}</span>`)+free('P');
  $('freeA').value=st.free.A||'';drawDx();out()}
 // 轉成短表單：畫面上看不到的項目一律不留，免得悄悄寫進病歷。find = 當天的發現從哪裡來（帶範本時不能用範本裡的）
 function toRenew(s,find=s){const n=fresh(),cp=x=>JSON.parse(JSON.stringify(x||{}));n.visit='renew';n.pv=cp(s.pv);n.cur=s.cur;n.dx=s.dx;n.m={pt:cp(s.m.pt),ex:cp(s.m.ex),pmh:{}};
@@ -75323,7 +75524,7 @@ function sRenew(){const a=active(),c=on(st.m,'course'),L=[];
  if(sub||c.length||v||dn||st.f.pct)L.push([cap(sub||'symptoms')+(c.length||st.f.pct?' '+(c.join(', ')||'changed'):'')+(st.f.pct?` (about ${st.f.pct}%)`:'')+dn,v].filter(Boolean).join(', ')+'.');
  if(newSx())L.push(newSx());
  const pm=on(st.m,'pmh');if(pm.length)L.push('PMH: '+pm.join(', ')+'.');
- const f=(st.free.S||'').trim();if(f){const P=cfg.para==='raw'?{raw:f}:paraS(f);L.push(P.b?prend(P.b).replace(/\n/g,' '):P.raw)}
+ const f=(st.free.S||'').trim();if(f){const P=cfg.para==='raw'?{raw:f}:zp(f);L.push(P.b?prend(P.b).replace(/\n/g,' '):P.raw);if(P.t)L.push(P.t)}
  return L.length||pvS()?('F/u for rehab renewal'+pvS()+'. '+L.join(' ')).trim():''}
 // 離開短表單：複診照樣顯示新症狀欄；初診沒有這欄，改寫進 S 的文字
 const newSx=()=>{const nx=st.m.newsx||{},g=v=>Object.keys(nx).filter(k=>nx[k]===v);return [g('+').length?'New symptoms: '+g('+').join(', ')+'.':'',g('-').length?'Denies new '+pand(g('-'),'or')+'.':''].filter(Boolean).join(' ')};
@@ -75345,11 +75546,11 @@ function resolve(e){
 const variants=c=>c&&c.length===7?[...'ABCDEFGHJKMNPQRS'].filter(x=>IDX.has(c.slice(0,6)+x)):[];
 function drawDx(){
  const R=RG[st.cur],ks=new Set(st.dx.map(e=>e.k));
- $('dxCommon').innerHTML=DX.filter(d=>R.dx.includes(d.r)).map(d=>`<button class="c ${ks.has(d.en)?'on':''}" data-dx="${E(d.en)}" title="${E(d.en)}  ${d.codes.map(dot).join(' / ')}">${E(d.zh)}</button>`).join('')
-  +`<details style="width:100%"><summary>共病與其他常用碼</summary><div class="chips">${DX.filter(d=>d.r==='other').map(d=>`<button class="c ${ks.has(d.en)?'on':''}" data-dx="${E(d.en)}">${E(d.zh)}</button>`).join('')}</div></details>`;
+ $('dxCommon').innerHTML=DX.filter(d=>R.dx.includes(d.r)).map(d=>`<button class="c ${ks.has(d.en)?'on':''}" data-dx="${E(d.en)}" title="${E(d.en)}  ${d.codes.map(dot).join(' / ')}">${E(cfg.cl?dxShort(d,R):d.zh)}</button>`).join('')
+  +`<details style="width:100%"><summary>共病與其他常用碼</summary><div class="chips">${DX.filter(d=>d.r==='other').map(d=>`<button class="c ${ks.has(d.en)?'on':''}" data-dx="${E(d.en)}">${E(cfg.cl?d.en:d.zh)}</button>`).join('')}</div></details>`;
  $('dxList').innerHTML=st.dx.map((e,i)=>{const x=resolve(e),c=x.codes[0],v=variants(c);
-  return `<div class="dx"><div>${x.ok?`<code>${x.codes.map(dot).join(', ')}</code>`:'<span class="need">請選左右側，才有代碼</span>'} ${E(x.short)}<small>${E(x.zh)}${x.codes.length&&!e.c?'　'+E(x.codes.map(nameOf).join(' / ')):''}</small></div>
-  ${x.sided?`<span class="chips seg">${[['R','右'],['L','左'],['B','雙']].map(([k,z])=>`<button class="c ${x.side===k?'on':''}" data-dside="${i}" data-v="${k}">${z}</button>`).join('')}</span>`:''}
+  return `<div class="dx"><div>${x.ok?`<code>${x.codes.map(dot).join(', ')}</code>`:'<span class="need">請選左右側，才有代碼</span>'} ${E(x.short)}<small>${cfg.cl?'':E(x.zh)}${x.codes.length&&!e.c?(cfg.cl?'':'　')+E(x.codes.map(nameOf).join(' / ')):''}</small></div>
+  ${x.sided?`<span class="chips seg">${SDB('雙').map(([k,z])=>`<button class="c ${x.side===k?'on':''}" data-dside="${i}" data-v="${k}">${z}</button>`).join('')}</span>`:''}
   ${v.length>1?`<select data-enc="${i}" aria-label="就醫階段">${v.map(q=>`<option value="${q}" ${c[6]===q?'selected':''}>${VAR[q]||q}</option>`).join('')}</select>`:''}
   <span class="chips">${i?`<button class="g" data-up="${i}">設為主診斷</button>`:'<small>主診斷</small>'}<button class="g" data-del="${i}" aria-label="移除 ${E(x.short)}">移除</button></span></div>`}).join('')||'<p class="hint">尚未選擇。點上方常用診斷，或搜尋代碼。</p>'}
 const addDx=e=>{if(!st.dx.some(x=>e.k?x.k===e.k:x.c===e.c))st.dx.push(e)};
@@ -75374,7 +75575,7 @@ function find(){
   if(!tk[0].c)L.sort((a,b)=>a[0]-b[0]);more=L.length;for(const [,i] of L.slice(0,60))hits.push({c:CODES[i]})}
  $('res').hidden=!hits.length;$('res').scrollTop=0;drawRes();
  $('resInfo').textContent=hits.length?`常用 ${hits.filter(h=>h.k).length} 筆，官方碼表 ${more} 筆${more>60?'（只列前 60，請再加關鍵字）':''}。Enter 加入反白項。`:bad?`「${bad}」沒有對應的中文關鍵字，請改用英文或代碼查。`:'查無符合的代碼，請換關鍵字。'}
-function drawRes(){$('res').innerHTML=hits.map((h,i)=>{const d=h.k&&DXN.get(h.k);return `<div class="${i===cur?'cur':''}"><code>${d?dot(d.codes[h.side==='L'&&d.codes[1]?1:h.side==='B'&&d.codes[2]?2:0])+(d.codes.length>1&&!h.side?'…':''):dot(h.c)}</code><span>${d?E(d.zh)+`<small>${E(d.en)}</small>`:E(nameOf(h.c))}</span><span class="chips"><button class="c" data-hit="${i}">加入</button></span></div>`}).join('')}
+function drawRes(){$('res').innerHTML=hits.map((h,i)=>{const d=h.k&&DXN.get(h.k);return `<div class="${i===cur?'cur':''}"><code>${d?dot(d.codes[h.side==='L'&&d.codes[1]?1:h.side==='B'&&d.codes[2]?2:0])+(d.codes.length>1&&!h.side?'…':''):dot(h.c)}</code><span>${d?cfg.cl?E(d.en):E(d.zh)+`<small>${E(d.en)}</small>`:E(nameOf(h.c))}</span><span class="chips"><button class="c" data-hit="${i}">加入</button></span></div>`}).join('')}
 function pick(i){const h=hits[i];if(!h)return;if(h.k){const d=DXN.get(h.k),r=RG[d.r]?d.r:st.cur;addDx({k:h.k,r,side:h.side||''})}else addDx({c:h.c});$('q').value='';find();drawDx();out();$('q').focus()}
 // ---------- text output (ASCII punctuation, safe for older HIS)
 const on=(m,g)=>Object.keys(m[g]||{}).filter(k=>m[g][k]);
@@ -75405,14 +75606,19 @@ function sText(an){
  if(rp.length)L.push('Red flags (+): '+rp.join(', ')+'.');if(rn.length)L.push('Denied: '+rn.join(', ')+'.');
  const pm=on(st.m,'pmh'),tx=on(st.m,'tx');if(pm.length)L.push('PMH: '+pm.join(', ')+'.');if(tx.length)L.push('Previous treatment: '+tx.join(', ')+'.');
  return L.join('\n')}
+// 打字已經寫過同側、同部位的主訴，就不再重複寫一次
+function saidCC(cc,R,side,x){const lw=side?SW[side].toLowerCase():'',lo=s=>s.toLowerCase(),w=/^[\s,\/&]*(?:(?:pain|soreness|stiffness|weakness|instability|swelling|numbness|tightness|tingling|and|with)[\s,\/&]+)*/;
+ return cc.map(lo).some(y=>{if(/\b(no|without|denies)\b/.test(y))return false;if(WHOLE.has(x))return y.includes((side&&!NOSIDE.has(x)?lw+' ':'')+x);
+  if(R.noSidePrefix&&side&&!new RegExp('\\b'+lw+'\\b').test(y))return false;
+  const k=(R.noSidePrefix||!side?'':lw+' ')+lo(R.en);let i=y.indexOf(k);for(;i>=0;i=y.indexOf(k,i+1)){let z=y.slice(i+k.length);if(/^[a-z]/.test(z))continue;z=z.replace(/^\s+/,'');if(z.startsWith(x)||z.replace(w,'').startsWith(x)||new RegExp('^(?:(?:pain|soreness|stiffness|weakness|instability|swelling|numbness|tightness|tingling|and|with)[\\s,\\/&]+)*'+x+'\\b').test(z))return true}return false})}
 // 勾選的內容放進同一組分類
 function sPick(B,rs){
  for(const R of rs){const r=st.reg[R.id],m=r.m,c=on(m,'complaint'),n=Number(r.dur),du=r.dur?`for ${r.dur} ${n===1?r.unit.slice(0,-1):r.unit}`:'',lw=r.side?SW[r.side].toLowerCase():'';
   const typed=B.cc.length||B.pre.length||B.mid.length||B.who&&B.more.length;
   if(R.kind==='free'){for(const x of c)if(x.startsWith('s/p '))B.pre.push('The patient is '+x.replace('s/p','status post'));else B.cc.push(x);if(r.side)B.desc.push('The affected side is '+(r.side==='B'?'bilateral':lw))}
-  else if(c.length){const loc=c.filter(x=>!WHOLE.has(x)),oth=c.filter(x=>WHOLE.has(x)).map(x=>r.side&&!NOSIDE.has(x)?lw+' '+x:x),p=[];
+  else if(c.length){const c0=typed?c.filter(x=>!saidCC(B.cc,R,r.side,x)):c,loc=c0.filter(x=>!WHOLE.has(x)),oth=c0.filter(x=>WHOLE.has(x)).map(x=>r.side&&!NOSIDE.has(x)?lw+' '+x:x),p=[];
    if(loc.length)p.push((R.noSidePrefix||!r.side?'':lw+' ')+R.en+' '+and(loc)+(R.noSidePrefix&&r.side?` (${r.side==='B'?'bilateral':lw+' side'})`:''));p.push(...oth);
-   if(typed)B.desc.push('Complaint: '+p.join(', '));else B.cc.push(...p)}
+   if(typed){if(p.length)B.desc.push('Complaint: '+p.join(', '))}else B.cc.push(...p)}
   else if(!typed&&(r.side||du||Object.keys(m).some(k=>on(m,k).length)||r.vas!==''))B.cc.push((R.noSidePrefix||!r.side?'':lw+' ')+R.en+' problem'+(R.noSidePrefix&&r.side?` (${r.side==='B'?'bilateral':lw+' side'})`:''));
   if(du){if(B.dur)B.desc.push('Duration: '+du.slice(4));else B.dur=du}
   for(const x of on(m,'onset'))if(/onset$/.test(x))B.onset.push(x);else B.desc.push('Onset was '+x);
@@ -75422,16 +75628,20 @@ function sPick(B,rs){
   const ag=on(m,'agg'),re=on(m,'rel');if(ag.length)B.agg.push('are aggravated by '+pand(ag));if(re.length)B.agg.push('are relieved by '+pand(re));
   for(const x of on(m,'assoc')){const v=m.assoc[x];if(/^relieved/.test(x))B.agg.push((v==='+'?'are ':'are not ')+x);else (v==='+'?B.assoc:B.neg).push(x)}}}
 function sPara(){
- const a=active(),P=paraS(bare(st.free.S||'')),L=[],one=a.length<2,red=st.m.red||{},rk=on(st.m,'red'),fuB=[];
+ const a=active(),P=zp(bare(st.free.S||'')),L=[],one=a.length<2,red=st.m.red||{},rk=on(st.m,'red'),fuB=[];
  if(st.visit==='fu')fuB.push(cfg.para==='full'?sFu():sFu().replace('Follow-up visit','F/u').replace('of rehabilitation','of rehab'));
  const B=P.b||newB();if(P.raw)L.push(P.raw);
  if(one)sPick(B,a);
  const tail=X=>{const rp=rk.filter(k=>red[k]==='+');if(rp.length)X.mid.push('Red flags present: '+rp.join(', '));X.neg.push(...rk.filter(k=>red[k]==='-'));X.pmh.push(...on(st.m,'pmh'));
   const tx=on(st.m,'tx');if(tx.length)X.hist.push(tx.length===1&&tx[0]==='none'?'No previous treatment':'Previous treatment includes '+pand(tx.filter(x=>x!=='none')))};
  if(one)tail(B);
- const s=prend(B);if(s)L.push(s);
+ const s=prend(B);if(s)L.push(s);if(P.t)L.push(P.t);
  if(!one){for(const R of a){const X=newB();sPick(X,[R]);const y=prend(X);if(y)L.push(y)}const X=newB();tail(X);const y=prend(X);if(y)L.push(y)}
  return fuB.concat(L).join('\n')}
+// 中文自動轉英文；st.zr = 這位病人改用中文原文
+const zp=f=>st.zr?paraS(f):paraZ(f);
+function zhNote(){const el=$('zhn');if(!el)return;const f=bare(st.free.S||'');if(!CJK.test(f)||cfg.para==='raw'){el.innerHTML='';return}const z=zhEn(f),c=cfg.cl;
+ el.innerHTML=(st.zr?'':z.left.length?`<span class="zl">${c?'未轉':z.amb?'前後對不起來，整段保留原文':'沒轉成英文，原文留在 S'}：</span>${z.amb?'':z.left.map(x=>`<mark>${E(x)}</mark>`).join(' ')} `:c?'':'<span class="zl">已轉成英文，複製前請看一眼。</span> ')+(z.n||st.zr?`<button class="g" data-zr>${st.zr?(c?'EN':'轉成英文'):(c?'中':'改用中文原文')}</button>`:'')}
 const sOut=()=>st.visit==='renew'?sRenew():cfg.para==='raw'?sText():sPara();
 const prend=B=>{const s=prender(B);return cfg.para==='full'?s:pshort(s)};
 // 判讀一律用未重排的原文
@@ -75478,7 +75688,7 @@ function imgText(e){
  return h+':'+(L.length>1?'\n'+L.join('\n'):' '+L[0])}
 const imgNote=(e,i)=>!e.t.trim()?'貼上後會自動找 Impression':impOf(e.t).length?`<span class="chips seg"><button class="c ${e.all?'':'on'}" data-iall="${i}" data-v="">只放 Impression</button><button class="c ${e.all?'on':''}" data-iall="${i}" data-v="1">放全文</button></span>`:'沒找到 Impression，會放全文。可以直接在框內刪掉不要的部分。';
 function drawImg(){const el=$('imgs');if(!el)return;
- el.innerHTML=`<div class="chips">${IMGT.map(([z,n])=>`<button class="c" data-iadd="${n}">＋ ${z}</button>`).join('')}</div>`+st.img.map((e,i)=>`<div class="mix"><div class="chips"><b>${E((IMGT.find(x=>x[1]===e.k)||[e.k])[0])}</b><input type="text" data-im="${i}" data-k="p" autocomplete="off" placeholder="部位，例：L-spine" aria-label="影像部位" value="${E(e.p)}" style="width:190px"><input type="text" data-im="${i}" data-k="d" autocomplete="off" placeholder="日期" aria-label="影像日期" value="${E(e.d)}" style="width:130px"><button class="lk" data-irm="${i}">移除</button></div>
+ el.innerHTML=`<div class="chips">${IMGT.map(([z,n])=>`<button class="c" data-iadd="${n}">＋ ${cfg.cl?n:z}</button>`).join('')}</div>`+st.img.map((e,i)=>`<div class="mix"><div class="chips"><b>${E(cfg.cl?e.k:(IMGT.find(x=>x[1]===e.k)||[e.k])[0])}</b><input type="text" data-im="${i}" data-k="p" autocomplete="off" placeholder="部位，例：L-spine" aria-label="影像部位" value="${E(e.p)}" style="width:190px"><input type="text" data-im="${i}" data-k="d" autocomplete="off" placeholder="日期" aria-label="影像日期" value="${E(e.d)}" style="width:130px"><button class="lk" data-irm="${i}">移除</button></div>
   <textarea class="wide" data-im="${i}" data-k="t" rows="4" aria-label="報告內容" placeholder="把報告全文貼在這裡" spellcheck="false" style="margin:6px 0">${E(e.t)}</textarea><div class="hint" id="imn${i}">${imgNote(e,i)}</div></div>`).join('')}
 const TX={S:sOut,O:oText,A:aText,P:pText};
 $('outs').innerHTML=[...'SOAP'].map(k=>`<div class="out" id="w${k}"><div class="oh"><h3>${k}</h3><button class="lk" data-unlock="${k}" hidden>還原自動</button><span style="margin-left:auto"></span><button class="g" data-copy="${k}">複製 ${k}</button></div><textarea id="o${k}" aria-label="${k} 輸出" spellcheck="false" rows="2"></textarea></div>`).join('');
@@ -75512,7 +75722,7 @@ function alerts(){
  if(pvOn()&&st.pv.ag==='revise'&&!pvT('why'))H+='<p>改診斷請填依據，會寫在 A。</p>';
  if(st.visit==='fu'&&(st.pv||{}).st&&sterNow())H+=`<p><b>前次打過類固醇，這次又選類固醇。</b>${pvT('sd')&&pvT('sn')?`上次 ${E(pvT('sd'))}，累計 ${E(pvT('sn'))} 次，請確認間隔和總次數。`:'請先確認上次日期和累計次數。'}</p>`;
  $('alerts').innerHTML=H+[...new Set(A)].map(x=>`<p>${E(x)}</p>`).join('')}
-function out(){for(const k of 'SOAP'){const t=$('o'+k),v=text(k);if(t.value!==v)t.value=v;fit(t);const lo=st.lock[k]!==undefined;$('w'+k).classList.toggle('lock',lo);$('w'+k).querySelector('[data-unlock]').hidden=!lo}const f=$('freeS');if(f)fit(f);alerts();drawTabs();gaps();sugs();dxSug()}
+function out(){for(const k of 'SOAP'){const t=$('o'+k),v=text(k);if(t.value!==v)t.value=v;fit(t);const lo=st.lock[k]!==undefined;$('w'+k).classList.toggle('lock',lo);$('w'+k).querySelector('[data-unlock]').hidden=!lo}const f=$('freeS');if(f)fit(f);alerts();drawTabs();zhNote();gaps();sugs();dxSug()}
 // ---------- S: what is still missing (keyword rules, nothing leaves the page)
 const RS=/\b(R|Rt|R't|RT)\.?[ \t]+(?!spine|handed|hand dom)\w/,LS=/\b(L|Lt|L't|LT)\.?[ \t]+(?!spine|handed|hand dom)\w/;
 const HAND=/\b(R|L|Rt|Lt|right|left)[ \t]+(MCA|ACA|PCA|ICA|BG|basal gang|thalam|putam|pont|frontal|temporal|parietal|occipital|cerebell|corona|internal capsule|brain|hemisphere)\w*|\b(R|L|Rt|Lt|right|left)[- ]*(hand(ed)?[- ]*(dominant|dominance)|handed)\b|(dominant hand|handedness)[^,;.\n]{0,8}\b(R|L|right|left)\b|慣用手?[：:是為]*\s*[右左]手?|[右左]手?慣用/g;
@@ -75549,8 +75759,8 @@ function gaps(){
   if(q.length)h+=`<h4>依你打的內容追問（${q.length}）</h4>`+li(q.map(x=>({g:{to:'',k:x.k},q:x.q})));
   if(a.length)h+=`<h4>還缺，建議先問（${a.length}）</h4>`+li(a);if(b.length)h+=`<details id="gapb" ${gapOpen?'open':''}><summary>可再補（${b.length}）：${b.map(x=>E(x.g.k)).join('、')}</summary>${li(b)}</details>`;
   if(!miss.length)h+='<p class="ok">這個部位該問的都寫到了。</p>';else if(have.length)h+=`<p class="ok">已寫到：${have.map(x=>E(x.g.k)).join('、')}</p>`;
-  if(D.length)h+=`<h4>可能方向（關鍵字比對，僅供參考）</h4>${D.map(x=>`<p class="rd">${E(DXN.get(x.dx).zh)} <span class="hint">${E(x.why.join('、'))}</span></p>`).join('')}<p class="hint">可在 A 的「依 S 考慮」直接加入。</p>`}
- if(el.innerHTML!==h)el.innerHTML=h;const d=$('gapb');if(d)d.ontoggle=()=>{gapOpen=d.open}}
+  if(D.length&&!cfg.cl)h+=`<h4>可能方向（關鍵字比對，僅供參考）</h4>${D.map(x=>`<p class="rd">${E(DXN.get(x.dx).zh)} <span class="hint">${E(x.why.join('、'))}</span></p>`).join('')}<p class="hint">可在 A 的「依 S 考慮」直接加入。</p>`}
+ if(el.innerHTML!==h)el.innerHTML=h;const c=$('cnt');if(c){const n=el.querySelectorAll(':scope > .gl button').length;c.textContent=n;c.hidden=!n&&!document.body.classList.contains('go')}const d=$('gapb');if(d)d.ontoggle=()=>{gapOpen=d.open}}
 function dxSug(){const D=ddx(S0(),st.cur),ks=new Set(st.dx.map(e=>e.k));$('dxsugR').hidden=!D.length;
  const h=D.map(x=>`<button class="c ${ks.has(x.dx)?'on':''}" data-dx="${E(x.dx)}" data-dxr="${st.cur}" title="${E(x.dx)}">${E(DXN.get(x.dx).zh)}<small>${E(x.why.join('、'))}</small></button>`).join('');if($('dxsug').innerHTML!==h)$('dxsug').innerHTML=h}
 let gapOpen=false;
@@ -75571,7 +75781,12 @@ const names=()=>RG[st.cur].tests.map(s=>s.split('|')[0]);
 function openHow(list,i){Q=list;qi=i;card()}
 function closeHow(){$('how').hidden=true;$('bar').classList.remove('off')}
 function card(){const n=Q[qi],s=RG[st.cur].tests.find(x=>x.split('|')[0]===n);if(!s)return closeHow();const [,h,ns]=s.split('|'),[a,b,c]=howOf(n),ds=ns?['X']:sides(reg()),t=reg().test;
- $('how').innerHTML=`<div class="hh"><h3>${E(n)}</h3><span class="hint">${qi+1} / ${Q.length}</span><button class="g" data-hc="x" aria-label="關閉">關閉</button></div><div class="hint">${E(h)}</div>
+ // 看診畫面：不列「檢查什麼」，注意事項只直接列禁忌，其他收起來，避免病人看到病名
+ const w=/不要|避免|不可|禁|停止|小心|先排除|保護/.test(c||'');
+ if(cfg.cl)$('how').innerHTML=`<div class="hh"><h3>${E(n)}</h3><button class="g" data-hc="x" aria-label="關閉">✕</button></div>
+ <dl><dt>做法</dt><dd>${E(a)}</dd><dt>(+)</dt><dd>${E(b)}</dd>${c&&w?`<dt>注意</dt><dd>${E(c)}</dd>`:''}</dl>${c&&!w?`<details><summary>…</summary>${E(c)}</details>`:''}
+ <div class="chips">${ds.map(d=>`${d==='X'?'':`<b>${d}</b>`}<button class="c ${t[n+'~'+d]==='+'?'p':''}" data-hv="+" data-hk="${E(n)}~${d}">(+)</button><button class="c ${t[n+'~'+d]==='-'?'n':''}" data-hv="-" data-hk="${E(n)}~${d}">(-)</button>`).join('')}</div>`;
+ else $('how').innerHTML=`<div class="hh"><h3>${E(n)}</h3><span class="hint">${qi+1} / ${Q.length}</span><button class="g" data-hc="x" aria-label="關閉">關閉</button></div><div class="hint">${E(h)}</div>
  <dl><dt>做法</dt><dd>${E(a)}</dd><dt>陽性時</dt><dd>${E(b)}</dd>${c?`<dt>注意</dt><dd>${E(c)}</dd>`:''}</dl>
  <div class="chips">${ds.map(d=>`${d==='X'?'':`<b>${d}</b>`}<button class="c ${t[n+'~'+d]==='+'?'p':''}" data-hv="+" data-hk="${E(n)}~${d}">陽性</button><button class="c ${t[n+'~'+d]==='-'?'n':''}" data-hv="-" data-hk="${E(n)}~${d}">陰性</button>`).join('')}
  <span style="margin-left:auto"></span><button class="g" data-hc="p" ${qi?'':'disabled'}>上一項</button><button class="b" data-hc="n">${qi<Q.length-1?'下一項':'完成'}</button></div>
@@ -75600,16 +75815,16 @@ function mixRes(m){const x=mixCalc(m),r=RECIPE[m.rc];if(x.err)return m.dex===''&
  if(m.dil==='NS'&&x.n&&x.dex<=6&&m.ds>5)w.push('用生理食鹽水稀釋到 5% 左右，滲透壓會比 D5W 高；神經解套請直接用 D5W，或改用注射用水稀釋。');
  return `<p class="res">${p.join(' ＋ ')}${p.length>1?` ＝ ${x.V} mL`:''}</p><p class="rd">成品：${x.dex}% dextrose${x.lido?`，${x.lido}% lidocaine，共 ${x.mg} mg（以 4.5 mg/kg 算，全部打完體重需 ${Math.ceil(x.mg/4.5)} kg 以上）`:'，不含局麻'}</p>${x.mg>300?'<p class="rd bad">lidocaine 超過 300 mg，超過一般單次上限，請減量。</p>':''}${w.map(t=>`<p class="rd bad">${E(t)}</p>`).join('')}${r?`<p class="hint">${E(r.t)}<br>來源：${E(r.s)}</p>`:''}<p class="hint">抽完請再核對瓶身濃度。注射處感染、對成分過敏（含玉米來源葡萄糖）不要打。</p>`}
 function drawInj(){const el=$('injs');if(!el)return;const L=INJD[st.cur]||[];
- el.innerHTML=`<div class="chips">${L.map(x=>`<button class="c ${st.inj.some(e=>e.r===st.cur&&e.t===x.en)?'on':''}" data-ij="${E(x.en)}" title="${E(x.en)}">${E(x.zh)}</button>`).join('')}<button class="c" data-ij="">其他部位…</button></div>`+st.inj.map((e,i)=>{
+ el.innerHTML=`<div class="chips">${L.map(x=>`<button class="c ${st.inj.some(e=>e.r===st.cur&&e.t===x.en)?'on':''}" data-ij="${E(x.en)}"${tp(x.zh,x.en)}>${lb(x.zh,x.en)}</button>`).join('')}<button class="c" data-ij="">${cfg.cl?'other...':'其他部位…'}</button></div>`+st.inj.map((e,i)=>{
   const x=injOf(e),G=new Set((x?x.src:[]).flatMap(s=>s.gs)),N=new Set((x?x.src:[]).flatMap(s=>s.ls)),sd=injSide(e),b=(k,v,t,rec)=>`<button class="c ${same(e[k]||'',v)?'on':''} ${rec?'rec':''}" data-ie="${i}" data-k="${k}" data-v="${E(v)}">${t}</button>`;
   const src=x?x.src.length?x.src.map(s=>`${E(s.w)}：${s.g}G${s.l?' '+(s.mm?s.l.replace('mm',' mm'):s.l+' 吋'):'，長度沒寫'}${s.n?`（${E(s.n)}）`:''}`).join('<br>'):'這個部位沒有建議針號，請依深度自選。':'自訂部位，沒有建議針號。';
-  return `<div class="ij"><div class="ih"><h4>${x?E(x.zh):'其他部位'}</h4>${MIDLINE.has(e.t)?'':`<span class="chips seg">${[['R','右'],['L','左'],['B','雙側']].map(([k,z])=>`<button class="c ${sd===k?'on':''}" data-ie="${i}" data-k="side" data-v="${k}">${z}</button>`).join('')}</span>`}<button class="g" data-idel="${i}">移除</button></div>
+  return `<div class="ij"><div class="ih"><h4>${x?lb(x.zh,x.en):cfg.cl?'other':'其他部位'}</h4>${MIDLINE.has(e.t)?'':`<span class="chips seg">${SDB().map(([k,z])=>`<button class="c ${sd===k?'on':''}" data-ie="${i}" data-k="side" data-v="${k}">${z}</button>`).join('')}</span>`}<button class="g" data-idel="${i}">移除</button></div>
   ${x?'':`<div class="f"><span>部位</span><input type="text" class="wide" data-it="${i}" data-k="own" value="${E(e.own||'')}" placeholder="例：iliolumbar ligament" autocomplete="off"></div>`}
   <p class="hint">${src}</p>
   <div class="f"><span>粗細</span><span class="chips seg">${GAUGES.map(g=>b('g',g,g+'G',G.has(g))).join('')}</span></div>
   <div class="f"><span>長度</span><span class="chips seg">${LENS.map(([t,mm])=>b('len',t,/mm/.test(t)?t:`${t.replace(' inch','"')}<small>${mm} mm</small>`,N.has(t))).join('')}</span></div>
   <div class="f"><span>進針</span><span class="chips seg">${b('app','in-plane','In-plane')}${b('app','out-of-plane','Out-of-plane')}</span></div>
-  <div class="f"><span>藥物</span><span class="chips">${INJDRUG.map(s=>{const [z,n]=s.split('|');return b('drug',n,E(z))}).join('')}</span></div>
+  <div class="f"><span>藥物</span><span class="chips">${INJDRUG.map(s=>{const [z,n]=s.split('|');return b('drug',n,lb(z,n))}).join('')}</span></div>
   <div class="f"><span>明細</span><span class="chips"><input type="text" data-it="${i}" data-k="det" value="${E(e.det||'')}" placeholder="藥名與劑量，可不填" autocomplete="off" style="flex:1 1 220px"><label>${e.drug==='aspiration only'?'抽出':'打入'} <input type="number" min="0" step="any" data-it="${i}" data-k="vol" value="${E(e.vol||'')}"> mL</label></span></div>
   ${e.drug==='dextrose'?mixUI(e.mix,i):''}</div>`}).join('')+(st.inj.length?'<p class="hint">框起來的是建議的粗細與長度；點選實際用的針，沒點就不會寫進病歷。</p>':'')}
 function mixCard(){Q=[];$('how').innerHTML=`<div class="hh"><h3>dextrose 泡法</h3><button class="g" data-hc="x">關閉</button></div><p class="hint">這裡只試算，不會寫進病歷。要記錄請在「超音波導引注射」選部位，藥物點 Dextrose。</p>${mixUI(st.mix,'x')}`;$('how').hidden=false;$('toast').hidden=true;$('bar').classList.add('off')}
@@ -75629,17 +75844,17 @@ function setSide(k){const r=reg(),o=r.side,n=o===k?'':k,bak=JSON.stringify(st);l
    nb[base+'~'+d+(m[2]||'')]=b[key]}r[g]=nb}
  r.side=n;draw();if(lost)toast(`側別改變，已移除 ${lost} 項對不上側別的檢查結果`,()=>{st=JSON.parse(bak);draw()})}
 function applyTpl(s){const was=st,v=st.visit,im=st.img;st=Object.assign(fresh(),JSON.parse(JSON.stringify(s)));st.img=im;st.pv=was.pv||{};if(!s.visit)st.visit=v;for(const k in st.reg)st.reg[k]=Object.assign(newReg(),st.reg[k]);if(!RG[st.cur])st.cur='shoulder';if(v==='renew'||st.visit==='renew')st=toRenew(st,v==='renew'?was:null);draw()}
-function preset(p){const old=st,sd=(st.reg[p.r]||{}).side||'',n=fresh();n.img=st.img;n.pv=st.pv||{};n.visit=p.v||st.visit;n.cur=p.r;n.reg[p.r]=newReg();n.reg[p.r].side=sd;n.reg[p.r].m.complaint=Object.fromEntries(p.c.map(x=>[x,1]));for(const g in p.p)n.m[g]=Object.fromEntries(p.p[g].map(x=>[x,1]));n.dx=p.dx.map(k=>({k,r:p.r,side:''}));if(p.p.pt)n.f.sess='6';st=old.visit==='renew'?toRenew(n,old):n;draw();toast(`已帶入「${p.n}」，檢查結果請自行勾選`,()=>{st=old;draw()})}
-function drawTpl(){$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="c" data-pre="${i}">${E(p.n)}</button>`).join('')+tpl.map((t,i)=>`<button class="c on" data-tpl="${i}">${E(t.n)}</button>`).join('');
+function preset(p){const old=st,sd=(st.reg[p.r]||{}).side||'',n=fresh();n.img=st.img;n.pv=st.pv||{};n.visit=p.v||st.visit;n.cur=p.r;n.reg[p.r]=newReg();n.reg[p.r].side=sd;n.reg[p.r].m.complaint=Object.fromEntries(p.c.map(x=>[x,1]));for(const g in p.p)n.m[g]=Object.fromEntries(p.p[g].map(x=>[x,1]));n.dx=p.dx.map(k=>({k,r:p.r,side:''}));if(p.p.pt)n.f.sess='6';st=old.visit==='renew'?toRenew(n,old):n;draw();toast(`已帶入「${cfg.cl?PREN[p.n]||p.n:p.n}」，檢查結果請自行勾選`,()=>{st=old;draw()})}
+function drawTpl(){$('presets').innerHTML=PRESETS.map((p,i)=>`<button class="c" data-pre="${i}">${E(cfg.cl?PREN[p.n]||p.n:p.n)}</button>`).join('')+tpl.map((t,i)=>`<button class="c on" data-tpl="${i}">${E(t.n)}</button>`).join('');
  $('tList').innerHTML=tpl.map((t,i)=>`<div class="meas"><span>${E(t.n)}</span><button class="lk" data-tdel="${i}">刪除</button></div>`).join('')}
 // ---------- 記問題：要改的地方存在這台電腦，之後一次複製帶走
-const VER='2026-12-31 19:36',MCAT=['判讀錯','缺選項','步驟太多','輸出格式','壞掉','其他'];let memo=[],mCat='',mUrg=false;
+const VER='2026-12-31 20:42',MCAT=['判讀錯','缺選項','步驟太多','輸出格式','壞掉','其他'];let memo=[],mCat='',mUrg=false;
 const mLoad=()=>{try{const x=JSON.parse(localStorage.getItem('soap.memo')||'[]');if(Array.isArray(x))memo=x}catch(e){}};
 const mSave=()=>{try{localStorage.setItem('soap.memo',JSON.stringify(memo));return true}catch(e){return false}};
 const mEnv=()=>{const u=navigator.userAgent,m=/(Edg|Firefox|Chrome)\/(\d+)/.exec(/Edg\//.test(u)?u.slice(u.indexOf('Edg/')):u);return m?(m[1]==='Edg'?'Edge':m[1])+' '+m[2]:'其他瀏覽器'};
 const mLine=(e,i)=>`${i+1}. ${e.u?'★ ':''}[${e.c}] ${e.n||'（沒寫說明）'}${e.s?'\n   原文：'+e.s.replace(/\n/g,'\n   '):''}\n   ${e.x}`;
 const mText=()=>'SOAP 工具修改清單（'+memo.length+' 項）\n\n'+memo.map(mLine).join('\n\n');
-function drawMemo(){$('vMemo').textContent='記問題'+(memo.length?` ${memo.length}`:'');
+function drawMemo(){$('vMemo').textContent=(cfg.cl?'✎':'記問題')+(memo.length?` ${memo.length}`:'');$('vMemo').setAttribute('aria-label','記問題');
  $('mCat').innerHTML=MCAT.map(c=>`<button class="c ${mCat===c?'on':''}" data-mc="${c}" aria-pressed="${mCat===c}">${c}</button>`).join('')+`<button class="c ${mUrg?'p':''}" data-mu="1" aria-pressed="${mUrg}">★ 優先</button>`;
  $('mList').innerHTML=memo.map((e,i)=>`<p><span>${E(mLine(e,i))}</span><button class="g" data-md="${i}" aria-label="刪除第 ${i+1} 項">刪除</button></p>`).join('');$('mEnd').hidden=!memo.length;$('mOut').hidden=true;$('mFile').hidden=window.top!==window}
 function closeMemo(){$('memo').hidden=true;$('bar').classList.remove('off')}
@@ -75658,6 +75873,9 @@ function memoClick(b){const d=b.dataset;
  if(b.id==='mFile'){const a=document.createElement('a'),u=URL.createObjectURL(new Blob(['\ufeff'+mText()],{type:'text/plain'}));a.href=u;a.download='SOAP工具修改清單.txt';a.click();setTimeout(()=>URL.revokeObjectURL(u),5000)}}
 document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const d=b.dataset;
  if(b.id==='vMemo'||b.closest('#memo'))return memoClick(b);
+ if(b.id==='vCl')return setCl(!cfg.cl);
+ if('zr' in b.dataset){st.zr=!st.zr;return out()}
+ if(b.id==='cnt'){const g=document.body.classList.toggle('go');b.setAttribute('aria-expanded',g);return gaps()}
  if(d.g!==undefined){const m=bag(d.g),v=m[d.k];if(d.tri){const n=v==='+'?'-':v==='-'?'':'+';if(n)m[d.k]=n;else delete m[d.k];b.className='c '+({'+':'p','-':'n'}[n]||'')}
    else{if(v)delete m[d.k];else{if(EXCL.has(d.k)||d.k==='intact'||d.g==='course')for(const k in m)delete m[k];else for(const k in m)if(EXCL.has(k)||k==='intact')delete m[k];m[d.k]=1}
     for(const x of document.querySelectorAll(`[data-g="${d.g}"]`)){x.classList.toggle('on',!!m[x.dataset.k]);x.setAttribute('aria-pressed',!!m[x.dataset.k])}}return out()}
@@ -75705,11 +75923,11 @@ document.addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b
  if(d.tdel){const old=tpl.slice();tpl.splice(+d.tdel,1);save();drawTpl();return toast('已刪除範本',()=>{tpl=old;save();drawTpl()})}
  if(b.id==='vRn'){if(st.visit==='renew')return;closeHow();const old=st,t0=[...'OP'].map(text).join('');st=toRenew(st);draw();if(t0!==[...'OP'].map(text).join('')||Object.keys(old.lock).length)toast('短表單沒有的項目已拿掉',()=>{st=old;draw()});return}
  if(b.id==='vNew'||b.id==='vFu'){const v=b.id==='vNew'?'new':'fu';if(st.visit==='renew')leaveRenew(v);else st.visit=v;return draw()}
- if(b.id==='clear'){closeHow();const old=st,c=st.cur;st=fresh();st.cur=c;$('q').value='';find();draw();scrollTo(0,0);return toast('已清空',()=>{st=old;draw()})}
+ if(b.id==='clear'){closeHow();document.body.classList.remove('go');const old=st,c=st.cur;st=fresh();st.cur=c;$('q').value='';find();draw();scrollTo(0,0);return toast('已清空',()=>{st=old;draw()})}
  if(b.id==='toOut')return $('out').scrollIntoView();
  if(b.id==='tSave'){const n=$('tName').value.trim();if(!n)return toast('請先輸入範本名稱');const s=JSON.parse(JSON.stringify(st));s.img=[];s.pv={};const i=tpl.findIndex(t=>t.n===n);if(i>=0)tpl[i]={n,s};else tpl.push({n,s});$('tName').value='';drawTpl();return toast(save()?`已儲存「${n}」`:'這個瀏覽器不允許儲存，請用匯出保留')}
  if(b.id==='tExp'){$('tIO').value=JSON.stringify({v:1,cfg,tpl});return copy($('tIO').value,'已匯出並複製')}
- if(b.id==='tImp'){try{const j=JSON.parse($('tIO').value);if(!Array.isArray(j.tpl)||j.tpl.some(t=>typeof t.n!=='string'||!t.s||typeof t.s!=='object'))throw 0;for(const t of j.tpl){const i=tpl.findIndex(x=>x.n===t.n);if(i>=0)tpl[i]=t;else tpl.push(t)}Object.assign(cfg,j.cfg||{});save();opts();drawTpl();out();$('tIO').value='';toast(`已匯入 ${j.tpl.length} 個範本`)}catch(e){toast('內容不是有效的匯出文字')}}
+ if(b.id==='tImp'){try{const j=JSON.parse($('tIO').value);if(!Array.isArray(j.tpl)||j.tpl.some(t=>typeof t.n!=='string'||!t.s||typeof t.s!=='object'))throw 0;for(const t of j.tpl){const i=tpl.findIndex(x=>x.n===t.n);if(i>=0)tpl[i]=t;else tpl.push(t)}Object.assign(cfg,j.cfg||{});save();opts();clUI();drawTpl();draw();$('tIO').value='';toast(`已匯入 ${j.tpl.length} 個範本`)}catch(e){toast('內容不是有效的匯出文字')}}
 });
 document.addEventListener('contextmenu',ev=>{const b=ev.target.closest('[data-test],[data-tri="1"]');if(!b)return;ev.preventDefault();const d=b.dataset,m=d.test?reg().test:bag(d.g),k=d.test||d.k;if(m[k]==='-'){delete m[k];b.className='c '}else{m[k]='-';b.className='c n'}out()});
 let rw=innerWidth;addEventListener('resize',()=>{if(innerWidth===rw)return;rw=innerWidth;for(const i of ['freeS','oS','oO','oA','oP'])if($(i))fit($(i))});
@@ -75722,11 +75940,29 @@ document.addEventListener('input',ev=>{const t=ev.target,d=t.dataset;
  if(t.id==='dur'){reg().dur=t.value;return out()}if(t.id==='q')return find();
  if(/^o[SOAP]$/.test(t.id)){st.lock[t.id[1]]=t.value;return out()}
  if(d.enc){const e=st.dx[d.enc];if(e.c)e.c=e.c.slice(0,6)+t.value;else e.e=t.value;drawDx();return out()}
- if(t.id==='oDot'||t.id==='oFull'||t.id==='oHead'||t.id==='oPara'){cfg={dot:$('oDot').checked,full:$('oFull').checked,head:$('oHead').checked,para:$('oPara').value};save();out()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(!$('memo').hidden)closeMemo();else if(!$('how').hidden)closeHow()}});
+ if(t.id==='oDot'||t.id==='oFull'||t.id==='oHead'||t.id==='oPara'){cfg={...cfg,dot:$('oDot').checked,full:$('oFull').checked,head:$('oHead').checked,para:$('oPara').value};save();out()}});
+document.addEventListener('keydown',e=>{if(e.key==='F2'){e.preventDefault();return setCl(!cfg.cl)}if(e.key==='Escape'){if(!$('memo').hidden)closeMemo();else if(!$('how').hidden)closeHow()}});
 $('q').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();pick(cur)}else if(e.key==='Escape'){$('q').value='';find()}else if(e.key==='ArrowDown'||e.key==='ArrowUp'){e.preventDefault();cur=Math.max(0,Math.min(hits.length-1,cur+(e.key==='ArrowDown'?1:-1)));drawRes();const c=$('res').querySelector('.cur');if(c)c.scrollIntoView({block:'nearest'})}});
+// ---------- 看診畫面切換
+function clUI(){const c=!!cfg.cl,B=document.body.classList;B.toggle('cl',c);B.remove('go');$('ttl').textContent=c?'SOAP':'復健科門診 SOAP';$('vCl').textContent=c?'完整畫面':'看診畫面';$('tip').hidden=true;drawMemo()}
+function setCl(v){const y=[...'SOAP'].map(k=>$('sec'+k)).filter(e=>e.getBoundingClientRect().top<200).pop();cfg.cl=v;save();closeHow();clUI();drawTpl();draw();if(!$('res').hidden)drawRes();if(y&&y.id!=='secS')y.scrollIntoView();else scrollTo(0,0)}
+// 停留看中文：滑鼠停 0.3 秒；觸控長按 0.5 秒，長按不會選到
+let tipT,held=false,tx=0,ty=0;
+function tipHide(){clearTimeout(tipT);$('tip').hidden=true}
+function tipShow(b){const p=$('tip');if(!b.isConnected||!cfg.cl)return;p.innerHTML=E(b.dataset.zh||'')+(b.dataset.en?`<small>${E(b.dataset.en)}</small>`:'');p.style.left='0px';p.hidden=false;const r=b.getBoundingClientRect(),h=p.offsetHeight,w=p.offsetWidth,hd=document.querySelector('header').getBoundingClientRect().bottom;
+ p.style.left=Math.max(6,Math.min(r.left,innerWidth-w-6))+'px';p.style.top=(r.top-h-5<Math.max(0,hd)?r.bottom+5:r.top-h-5)+'px'}
+const tipOf=e=>e.target.closest&&e.target.closest('[data-zh],[data-en]');
+document.addEventListener('pointerover',e=>{if(e.pointerType==='touch')return;tipHide();const b=tipOf(e);if(b)tipT=setTimeout(()=>tipShow(b),300)});
+document.addEventListener('pointerdown',e=>{tipHide();held=false;if(e.pointerType!=='touch')return;const b=tipOf(e);tx=e.clientX;ty=e.clientY;if(b)tipT=setTimeout(()=>{held=true;tipShow(b)},500)});
+document.addEventListener('pointermove',e=>{if(e.pointerType==='touch'&&!held&&Math.hypot(e.clientX-tx,e.clientY-ty)>10)clearTimeout(tipT)});
+document.addEventListener('pointerup',e=>{if(e.pointerType==='touch'){clearTimeout(tipT);if(held)tipT=setTimeout(()=>{$('tip').hidden=true;held=false},1200)}});
+document.addEventListener('pointercancel',()=>{tipHide();held=false});
+document.addEventListener('contextmenu',e=>{if(held)e.preventDefault()});
+document.addEventListener('click',e=>{if(held&&tipOf(e)){held=false;e.preventDefault();e.stopPropagation()}},true);
+addEventListener('scroll',tipHide,{passive:true});
+document.documentElement.addEventListener('pointerleave',tipHide);
 function opts(){$('oDot').checked=cfg.dot;$('oFull').checked=cfg.full;$('oHead').checked=cfg.head;$('oPara').value=cfg.para}
-const start=s=>{if(s&&s.reg)st=Object.assign(fresh(),s);opts();drawTpl();mLoad();drawMemo();draw()};
+const start=s=>{if(s&&s.reg)st=Object.assign(fresh(),s);opts();mLoad();clUI();drawTpl();draw()};
 const hot=window.claude&&window.claude.hot;
 if(hot&&hot.snapshot)hot.snapshot(()=>st);
 if(hot&&hot.ready)hot.ready(start);else start(hot&&hot.data);

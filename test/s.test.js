@@ -150,4 +150,5 @@ module.exports=dxNames=>{const bad=[];let n=0;
  for(const [r,t,yes,no] of EA){n++;const k=asks(sense(t),r,t).map(x=>x.k);for(const x of (yes||'').split(' '))if(x&&!k.includes(x))bad.push(`[${r}] 沒有追問「${x}」：${t}（有 ${k}）`);for(const x of (no||'').split(' '))if(x&&k.includes(x))bad.push(`[${r}] 已回答還追問「${x}」：${t}`)}
  for(const [r,t,e] of FL){n++;if(!!flags(sense(t),r).length!==!!e)bad.push(`警示應為 ${e}：[${r}] ${t}`)}
  return {n,bad}};
+module.exports.T=T;
 if(require.main===module){const r=module.exports();console.log(r.bad.join('\n'));console.log(r.n,'cases,',r.bad.length,'problems')}
